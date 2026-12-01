@@ -13,8 +13,8 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     Lógica de procesamiento:
     - Se procesan todas las citas sin importar el paciente.
     - Se contabilizan las apariciones de cada código CIE-10 definido para cada método.
-    - Cuando todos los códigos de un método alcancen como mínimo 1 unidad, se incrementa
-      el contador principal 'cumplen' (según la cantidad de unidades completas alcanzadas por todos).
+    - El contador principal de cada Actividad Operativa (AO) corresponde a la suma
+      de los conteos de sus códigos CIE-10 respectivos.
     - Los conteos individuales de cada CIE-10 quedan guardados en 'self.conteos_cie'.
     """
     #ups: str = "303712"
@@ -80,9 +80,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
         if nombre_metodo:
             self.conteos_cie[nombre_metodo] = conteo_cie
 
-        # Cuando todos los códigos alcancen mínimo 1 unidad, sube el contador principal
-        cumplen = min(conteo_cie.values()) if conteo_cie else 0
-        return str(cumplen)
+        # El contador principal de la Actividad Operativa es la suma de los conteos de sus CIE-10 respectivos
+        total_ao = sum(conteo_cie.values()) if conteo_cie else 0
+        return str(total_ao)
 
     # =========================================================================
     # AO: 3331501 - ENFERMEDADES PREVALENTES (ANEMIA)

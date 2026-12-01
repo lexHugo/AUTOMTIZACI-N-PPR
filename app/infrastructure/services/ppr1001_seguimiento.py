@@ -102,7 +102,6 @@ class PPR1001SeguimientoService:
         # - Filtro de servicios: ÚNICAMENTE Pediatría y Neonatología
         total_evaluadas = len(citas_unicas)
         citas_clasificadas = []
-        descartadas_no_cumplen = 0
 
         for cita_id, info in citas_unicas.items():
             id_p = info["id_personal"]
@@ -110,13 +109,11 @@ class PPR1001SeguimientoService:
             
             # Exclusión de código 29
             if ids_personal_excluidos and id_p in ids_personal_excluidos:
-                descartadas_no_cumplen += 1
                 continue
 
             # Filtro restrictivo de profesión
             if ids_personal_permitidos is not None:
                 if id_p not in ids_personal_permitidos:
-                    descartadas_no_cumplen += 1
                     continue
 
             # Clasificación de Servicio (Solo Pediatría y Neonatología)
@@ -130,9 +127,6 @@ class PPR1001SeguimientoService:
                     "servicio_key": "NEONATOLOGIA",
                     "periodo": info["periodo"],
                 })
-            else:
-                # Cualquier otra UPS queda descartada del reporte
-                descartadas_no_cumplen += 1
 
         # 3. Detectar meses continuos (Alternativa B) y brechas
         meses_con_datos = {c["periodo"] for c in citas_clasificadas if c["periodo"] != "Sin fecha"}
@@ -190,8 +184,6 @@ class PPR1001SeguimientoService:
             "resumen_kpi": {
                 "total_citas_evaluadas": total_evaluadas,
                 "atenciones_validadas": len(citas_clasificadas),
-                "atenciones_descartadas": descartadas_no_cumplen,
-                "total_ups_activas": len([f for f in filas_ups if f["total_acumulado"] > 0]),
             },
             "meses": meses_matriz,
             "meses_faltantes": meses_faltantes,
@@ -279,14 +271,10 @@ class PPR1001SeguimientoService:
                 "total_acumulado": total_serv,
             })
 
-        descartadas = max(0, total_evaluadas - atenciones_validadas)
-
         return {
             "resumen_kpi": {
                 "total_citas_evaluadas": total_evaluadas,
                 "atenciones_validadas": atenciones_validadas,
-                "atenciones_descartadas": descartadas,
-                "total_ups_activas": len([f for f in filas_ups if f["total_acumulado"] > 0]),
             },
             "meses": meses_matriz,
             "meses_faltantes": meses_faltantes,
