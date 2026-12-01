@@ -27,10 +27,11 @@ class DataMartRepositoryInterface(ABC):
     def obtener_variables_acumuladas(
         self,
         meses: Optional[List[str]] = None,
-        anio: Optional[int] = None
+        anio: Optional[int] = None,
+        codigos_item: Optional[List[str]] = None,
     ) -> List[VariablesPPR]:
         """
-        Recupera las variables clínicas acumuladas para los meses o año especificados.
+        Recupera las variables clínicas acumuladas para los meses, año o códigos CIE-10/CPT especificados.
         Si no se especifican filtros, recupera la totalidad de la historia almacenada.
         """
         raise NotImplementedError

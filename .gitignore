@@ -29,3 +29,7 @@ htmlcov/
 *.db-wal
 *.db-shm
 pediatria_ppr.db
+
+# Caché local compartida
+.cache_acumulado_ppr1001.json
+.cache_ppr_*.tmp

@@ -54,17 +54,20 @@ class ProcesarPPR1001UseCase:
 
         # 2. Persistencia y acumulación en Data Mart si está activo
         if self.datamart_repo and guardar_en_datamart:
+            from app.infrastructure.services.acumulado_cache import acumulado_cache
+
             tipo_formato = "CSV" if nombre_archivo.lower().endswith(".csv") else "EXCEL"
             self.datamart_repo.guardar_trama(
                 nombre_archivo=nombre_archivo,
                 tipo_formato=tipo_formato,
                 variables=variables,
             )
-            # Recuperar universo acumulado de variables de todos los periodos registrados
-            variables = self.datamart_repo.obtener_variables_acumuladas()
-
-        # 3. Calcular indicadores sobre las variables resultantes
-        indicadores = self.calcular_desde_variables(variables)
+            # Invalidar caché previa y recalcular usando filtro SQL optimizado (pre-calentando caché)
+            acumulado_cache.invalidar()
+            indicadores = self.obtener_resumen_acumulado(usar_cache=False)
+        else:
+            # 3. Calcular indicadores directamente sobre las variables en memoria
+            indicadores = self.calcular_desde_variables(variables)
 
         # 4. Guardar histórico si el repo está configurado
         if self.historico_repo:
@@ -123,7 +126,29 @@ class ProcesarPPR1001UseCase:
 
         return meses_continuos
 
-    def calcular_desde_variables(self, variables: List[VariablesPPR]) -> IndicadorDTO:
+    def _obtener_codigos_relevantes(self) -> Optional[List[str]]:
+        """
+        Combina los códigos CPT y CIE-10 relevantes declarados por los calculadores activos.
+        Si algún calculador no declara CODIGOS_RELEVANTES, retorna None para no filtrar.
+        """
+        calculadores = [self.vacunas_calculator]
+        if self.pediatria_calculator:
+            calculadores.append(self.pediatria_calculator)
+
+        codigos = set()
+        for calc in calculadores:
+            relevantes = getattr(calc, "CODIGOS_RELEVANTES", None)
+            if not relevantes:
+                return None
+            codigos.update(relevantes)
+
+        return sorted(codigos)
+
+    def calcular_desde_variables(
+        self,
+        variables: List[VariablesPPR],
+        meses_disponibles: Optional[List[str]] = None,
+    ) -> IndicadorDTO:
         """
         Agrupa variables por cita y calcula indicadores para el Total General y para cada mes.
         Aplica la Alternativa B: Relleno continuo de meses entre el inicio y fin para evidenciar meses faltantes.
@@ -154,6 +179,8 @@ class ProcesarPPR1001UseCase:
 
         # 3. Desglose Mensual Continuo (Alternativa B: Detección y relleno de meses faltantes)
         meses_reales = {k for k in citas_por_mes.keys() if k != "Sin fecha"}
+        if meses_disponibles:
+            meses_reales.update(m for m in meses_disponibles if m and m != "Sin fecha")
         meses_continuos = self._generar_rango_meses_continuo(list(meses_reales))
         
         # Identificar qué meses están ausentes en los datos registrados (meses hueco/pendientes)
@@ -195,11 +222,41 @@ class ProcesarPPR1001UseCase:
         self,
         meses: Optional[List[str]] = None,
         anio: Optional[int] = None,
+        usar_cache: bool = True,
     ) -> IndicadorDTO:
         """
         Calcula y retorna indicadores acumulados desde el Data Mart sin requerir carga de archivo.
+        Usa caché compartida (RAM + disco) con auto-invalidación y filtro SQL por códigos PPR1001.
         """
         if not self.datamart_repo:
             raise ValueError("El repositorio de Data Mart no está configurado.")
-        variables = self.datamart_repo.obtener_variables_acumuladas(meses=meses, anio=anio)
-        return self.calcular_desde_variables(variables)
+
+        from app.infrastructure.services.acumulado_cache import acumulado_cache
+
+        if usar_cache:
+            cached = acumulado_cache.get(meses=meses, anio=anio)
+            if cached is not None:
+                return cached
+
+        codigos_relevantes = self._obtener_codigos_relevantes()
+        variables = self.datamart_repo.obtener_variables_acumuladas(
+            meses=meses,
+            anio=anio,
+            codigos_item=codigos_relevantes,
+        )
+
+        # Conservar todos los meses registrados en el Data Mart incluso si alguno tuviera 0 casos PPR1001
+        meses_disponibles = self.datamart_repo.listar_meses_disponibles()
+        if meses:
+            meses_set = set(meses)
+            meses_disponibles = [m for m in meses_disponibles if m in meses_set]
+        elif anio:
+            prefijo = f"{anio}-"
+            meses_disponibles = [m for m in meses_disponibles if m.startswith(prefijo)]
+
+        indicadores = self.calcular_desde_variables(
+            variables=variables,
+            meses_disponibles=meses_disponibles,
+        )
+        acumulado_cache.set(indicadores, meses=meses, anio=anio)
+        return indicadores

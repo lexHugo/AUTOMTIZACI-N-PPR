@@ -265,7 +265,10 @@ def calcular_atenciones_ups(
 def reiniciar_datamart(
     repo: DataMartRepositoryInterface = Depends(get_datamart_repository),
 ):
+    from app.infrastructure.services.acumulado_cache import acumulado_cache
+
     repo.reiniciar_datamart()
+    acumulado_cache.invalidar()
     return {"mensaje": "Data Mart reiniciado con éxito."}
 
 

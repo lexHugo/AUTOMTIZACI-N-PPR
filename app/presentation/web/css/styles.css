@@ -20,13 +20,6 @@
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
-/* Sub-pestañas (Filtro: Todos / Inmunizaciones / Pediatría) */
-.sub-tab-active {
-  background-color: #0284c7;
-  color: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
 /* Pestañas de categorías diagnósticas CIE-10 */
 .cat-tab-active {
   background-color: #059669;

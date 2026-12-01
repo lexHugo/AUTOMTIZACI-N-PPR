@@ -398,13 +398,6 @@ const persistedBadge = document.getElementById('persistedBadge');
 const persistedFileName = document.getElementById('persistedFileName');
 const persistedTime = document.getElementById('persistedTime');
 
-// Elementos Vista Barras vs Matriz
-const viewBarsBtn = document.getElementById('viewBarsBtn');
-const viewMatrixBtn = document.getElementById('viewMatrixBtn');
-const barsViewContainer = document.getElementById('barsViewContainer');
-const matrixViewContainer = document.getElementById('matrixViewContainer');
-const subFilterGroup = document.getElementById('subFilterGroup');
-
 // =========================================================================
 // 1. INICIALIZACIÓN (DATA MART DIRECTO - SIN LOCALSTORAGE)
 // =========================================================================
@@ -424,7 +417,7 @@ async function iniciarApp() {
         if (persistedBadge) persistedBadge.classList.remove('hidden');
         if (resetBtn) resetBtn.classList.remove('hidden');
 
-        poblarIndicadores(data);
+        poblarMatrizMensual(data);
         resultsTopBar.classList.remove('hidden');
         resultsSection.classList.remove('hidden');
       }
@@ -558,8 +551,8 @@ processBtn.addEventListener('click', async () => {
     persistedTime.textContent = `(Cargado: ${new Date().toLocaleTimeString()})`;
     persistedBadge.classList.remove('hidden');
 
-    // Poblar indicadores y matriz mensual
-    poblarIndicadores(data);
+    // Poblar matriz mensual
+    poblarMatrizMensual(data);
 
     resultsTopBar.classList.remove('hidden');
     resultsSection.classList.remove('hidden');
@@ -592,7 +585,7 @@ if (btnConsultarDatamart) {
       if (persistedFileName) persistedFileName.textContent = "Data Mart SQLite (Acumulado)";
       if (persistedTime) persistedTime.textContent = `(Sincronizado: ${new Date().toLocaleTimeString()})`;
       if (persistedBadge) persistedBadge.classList.remove('hidden');
-      poblarIndicadores(data);
+      poblarMatrizMensual(data);
       resultsTopBar.classList.remove('hidden');
       resultsSection.classList.remove('hidden');
       showAlert('¡Datos acumulados cargados exitosamente desde la base de datos Data Mart!', 'success');
@@ -606,63 +599,9 @@ if (btnConsultarDatamart) {
   });
 }
 
-// =========================================================================
-// 3. POBLAR INDICADORES PPR (25 ACTIVIDADES OPERATIVAS)
-// =========================================================================
-function poblarIndicadores(data) {
-  const inm = data.inmunizaciones || data;
-  const ped = data.pediatria || data;
-
-  if (inm) {
-    const mapVacunas = {
-      'val_3325401': inm.act_operativa_3325401,
-      'val_3325402': inm.act_operativa_3325402,
-      'val_3325403': inm.act_operativa_3325403,
-      'val_3325404': inm.act_operativa_3325404,
-      'val_3325405': inm.act_operativa_3325405,
-      'val_3325406': inm.act_operativa_3325406,
-      'val_3325407': inm.act_operativa_3325407,
-      'val_3325408': inm.act_operativa_3325408,
-      'val_3325508': inm.act_operativa_3325508,
-    };
-    for (const [id, val] of Object.entries(mapVacunas)) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val !== undefined ? val : '0';
-    }
-  }
-
-  if (ped) {
-    const mapPediatria = {
-      'val_3331501': ped.act_operativa_3331501,
-      'val_3341401': ped.act_operativa_3341401,
-      'val_3331101': ped.act_operativa_3331101,
-      'val_3331102': ped.act_operativa_3331102,
-      'val_3331103': ped.act_operativa_3331103,
-      'val_3331104': ped.act_operativa_3331104,
-      'val_3331105': ped.act_operativa_3331105,
-      'val_nuemonia': ped.act_operativa_nuemonia,
-      'val_3331301': ped.act_operativa_3331301,
-      'val_3331305': ped.act_operativa_3331305,
-      'val_3331502': ped.act_operativa_3331502,
-      'val_3331201': ped.act_operativa_3331201,
-      'val_3331203': ped.act_operativa_3331203,
-      'val_3331204': ped.act_operativa_3331204,
-      'val_3331401': ped.act_operativa_3331401,
-      'val_3331305_shock': ped.act_operativa_3331305_shock,
-    };
-    for (const [id, val] of Object.entries(mapPediatria)) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val !== undefined ? val : '0';
-    }
-  }
-
-  // Poblar también la matriz comparativa mensual
-  poblarMatrizMensual(data);
-}
-
 
 // =========================================================================
-// 4. MATRIZ COMPARATIVA MES A MES UNIFICADA CON DESGLOSE CIE-10
+// 3. MATRIZ COMPARATIVA MES A MES UNIFICADA CON DESGLOSE CIE-10
 // =========================================================================
 function formatearNombreMes(mesKey) {
   const nombres = {
@@ -1123,129 +1062,6 @@ if (matrixSearchInput) {
         if (chev) chev.classList.remove('-rotate-90');
       } else {
         btn.classList.add('hidden');
-      }
-    });
-  });
-}
-
-// Salto desde la Vista de Barras directamente a la Matriz y expansión de esa AO
-function cambiarAMatrizYExpandir(aoCode) {
-  if (viewMatrixBtn) {
-    viewMatrixBtn.click();
-  }
-  setTimeout(() => {
-    toggleGroup('pediatria', true);
-    toggleAoCie10(aoCode, true);
-    const row = document.getElementById(`matrix-row-${aoCode}`);
-    if (row) {
-      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      row.classList.add('bg-emerald-100/60');
-      setTimeout(() => row.classList.remove('bg-emerald-100/60'), 2000);
-    }
-  }, 150);
-}
-
-// Conectar botones en vista de barras con salto a la matriz
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest('.btn-jump-matrix');
-  if (btn) {
-    const ao = btn.getAttribute('data-ao');
-    if (ao) cambiarAMatrizYExpandir(ao);
-  }
-});
-
-
-// Toggle entre Vista Barras y Vista Matriz Mensual
-if (viewBarsBtn && viewMatrixBtn) {
-  viewBarsBtn.addEventListener('click', () => {
-    viewBarsBtn.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-800 shadow-sm transition flex items-center gap-1.5';
-    viewMatrixBtn.className = 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5';
-    if (barsViewContainer) barsViewContainer.classList.remove('hidden');
-    if (matrixViewContainer) matrixViewContainer.classList.add('hidden');
-    if (subFilterGroup) subFilterGroup.classList.remove('hidden');
-  });
-
-  viewMatrixBtn.addEventListener('click', () => {
-    viewMatrixBtn.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-800 shadow-sm transition flex items-center gap-1.5';
-    viewBarsBtn.className = 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5';
-    if (barsViewContainer) barsViewContainer.classList.add('hidden');
-    if (matrixViewContainer) matrixViewContainer.classList.remove('hidden');
-    if (subFilterGroup) subFilterGroup.classList.add('hidden');
-  });
-}
-
-// Filtros Sub-pestañas Indicadores
-const tabAll = document.getElementById('tabAll');
-const tabVacunas = document.getElementById('tabVacunas');
-const tabPediatria = document.getElementById('tabPediatria');
-const bloqueVacunas = document.getElementById('bloqueVacunas');
-const bloquePediatria = document.getElementById('bloquePediatria');
-
-function activarSubTab(btn, showVac, showPed) {
-  [tabAll, tabVacunas, tabPediatria].forEach(b => {
-    b.classList.remove('sub-tab-active');
-    b.classList.add('text-slate-600');
-  });
-  btn.classList.add('sub-tab-active');
-  btn.classList.remove('text-slate-600');
-
-  if (showVac) bloqueVacunas.classList.remove('hidden');
-  else bloqueVacunas.classList.add('hidden');
-
-  if (showPed) bloquePediatria.classList.remove('hidden');
-  else bloquePediatria.classList.add('hidden');
-
-  // Sincronizar Leyenda lateral según pestaña activa
-  const cards = document.querySelectorAll('.legend-ao-card');
-  const vacHeader = document.querySelector('.legend-group-header-vacunas');
-  const pedHeader = document.querySelector('.legend-group-header-pediatria');
-  const filterInput = document.getElementById('legendFilterInput');
-  const query = filterInput ? filterInput.value.toLowerCase().trim() : '';
-
-  if (!query) {
-    if (vacHeader) vacHeader.classList.toggle('hidden', !showVac);
-    if (pedHeader) pedHeader.classList.toggle('hidden', !showPed);
-    cards.forEach(card => {
-      const sec = card.getAttribute('data-section');
-      if (sec === 'vacunas') card.classList.toggle('hidden', !showVac);
-      if (sec === 'pediatria') card.classList.toggle('hidden', !showPed);
-    });
-  }
-}
-
-if (tabAll && tabVacunas && tabPediatria) {
-  tabAll.addEventListener('click', () => activarSubTab(tabAll, true, true));
-  tabVacunas.addEventListener('click', () => activarSubTab(tabVacunas, true, false));
-  tabPediatria.addEventListener('click', () => activarSubTab(tabPediatria, false, true));
-}
-
-// Filtrado en tiempo real de la Leyenda Técnica Lateral
-const legendFilterInput = document.getElementById('legendFilterInput');
-if (legendFilterInput) {
-  legendFilterInput.addEventListener('input', (e) => {
-    const query = e.target.value.toLowerCase().trim();
-    const cards = document.querySelectorAll('.legend-ao-card');
-    const vacHeader = document.querySelector('.legend-group-header-vacunas');
-    const pedHeader = document.querySelector('.legend-group-header-pediatria');
-    
-    if (!query) {
-      // Re-aplicar filtro de la pestaña actual
-      const isAll = tabAll.classList.contains('sub-tab-active');
-      const isVac = tabVacunas.classList.contains('sub-tab-active');
-      const isPed = tabPediatria.classList.contains('sub-tab-active');
-      activarSubTab(isAll ? tabAll : (isVac ? tabVacunas : tabPediatria), isAll || isVac, isAll || isPed);
-      return;
-    }
-
-    if (vacHeader) vacHeader.classList.remove('hidden');
-    if (pedHeader) pedHeader.classList.remove('hidden');
-
-    cards.forEach(card => {
-      const searchData = (card.getAttribute('data-search') || '') + ' ' + card.innerText.toLowerCase();
-      if (searchData.includes(query)) {
-        card.classList.remove('hidden');
-      } else {
-        card.classList.add('hidden');
       }
     });
   });

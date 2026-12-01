@@ -153,9 +153,12 @@ class SqliteDataMartRepository(DataMartRepositoryInterface):
         self,
         meses: Optional[List[str]] = None,
         anio: Optional[int] = None,
+        codigos_item: Optional[List[str]] = None,
     ) -> List[VariablesPPR]:
         """
         Recupera las variables clínicas acumuladas realizando JOIN entre Citas e Items.
+        Cuando se especifica `codigos_item`, SQLite aplica el filtro directamente usando el índice
+        `ix_items_codigo_dx`, evitando cargar y construir cientos de miles de objetos innecesarios.
         """
         query = (
             self.db.query(
@@ -174,6 +177,11 @@ class SqliteDataMartRepository(DataMartRepositoryInterface):
             )
             .join(ItemDiagnosticoModel, CitaHISModel.id_cita == ItemDiagnosticoModel.id_cita)
         )
+
+        if codigos_item:
+            codigos_norm = sorted({c.strip().upper() for c in codigos_item if c and c.strip()})
+            if codigos_norm:
+                query = query.filter(ItemDiagnosticoModel.codigo_item.in_(codigos_norm))
 
         if meses:
             query = query.filter(CitaHISModel.mes_periodo.in_(meses))
