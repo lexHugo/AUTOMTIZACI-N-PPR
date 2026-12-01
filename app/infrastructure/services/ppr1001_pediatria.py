@@ -20,6 +20,44 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     #ups: str = "303712"
     #ups: Set[str] = {"301204", "301202", "303712", "303305","303604","303701","303702","303703","303704","303705","303706","303707","303708","303709","303710","303711","304002","304103"}
 
+    # Unión de todos los códigos CIE-10 evaluados por las 16 Actividades Operativas de Pediatría
+    CODIGOS_RELEVANTES: Set[str] = {
+        # 3331501 - Anemia
+        "D509", "D649",
+        # 3341401 - Parasitosis intestinal
+        "B680", "B681", "B689", "B779", "B780", "B79", "B80", "A071", "A06", "B829",
+        # 3331101 - IRA no complicada
+        "J00X", "J040", "J041", "J042", "J060", "J068", "J069", "J209",
+        # 3331102 - FAPA
+        "J020", "J029", "J030", "J038", "J039",
+        # 3331103 - OMA
+        "H650", "H651", "H660", "H669",
+        # 3331104 - Sinusitis aguda
+        "J010", "J011", "J012", "J013", "J014", "J019",
+        # 3331105 - Neumonía sin complicaciones
+        "J129", "J159", "J181",
+        # Neumonía - IRA con complicaciones
+        "A369", "A370", "A371", "A378", "A379", "J120", "J121", "J122",
+        "J123", "J128", "J13X", "J14X", "J150", "J151", "J152", "J153",
+        "J154", "J157", "J158", "J160", "J168",
+        # 3331301 / 3331305 - Neumonía muy grave
+        "J050", "J051", "J851", "J860", "J869", "J90X", "J939", "J100",
+        "J110", "J155", "J156", "J180", "J182", "J188",
+        # 3331502 - SOBA / ASMA
+        "J210", "J211", "J218", "J219", "J440", "J441", "J448", "J449",
+        "J450", "J451", "J459", "J46X",
+        # 3331201 - EDA no complicada
+        "A009", "A010", "A011", "A012", "A013", "A014", "A020", "A040",
+        "A041", "A049", "A059", "A070", "A072", "A08", "A082", "A083",
+        "A084", "A090", "A099",
+        # 3331203 - EDA disentérica
+        "A030", "A039", "A042", "A043", "A045", "A060",
+        # 3331204 - EDA persistente
+        "A09X",
+        # 3331401 / 3331305_shock - EDA con deshidratación y shock
+        "E86X", "R571", "E872", "K560",
+    }
+
     def __init__(self):
         # Almacena el conteo individual de cada código CIE-10 por cada actividad operativa
         self.conteos_cie: Dict[str, Dict[str, int]] = {}

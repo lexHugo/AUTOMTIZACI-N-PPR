@@ -11,6 +11,12 @@ class PPR1001Service(PPRCalculatorPort):
     según las especificaciones técnicas oficiales de HIS MINSA.
     """
 
+    # Códigos CPT / CIE-10 utilizados por las 9 Actividades Operativas de Inmunizaciones
+    CODIGOS_RELEVANTES: Set[str] = {
+        "90722", "90707", "90701", "90585", "90744",
+        "90657", "90658", "90670", "T881", "Z001",
+    }
+
     @staticmethod
     def _agrupar_por_cita(variables: List[VariablesPPR]) -> Dict[str, List[VariablesPPR]]:
         """Agrupa los registros del HIS por Id_cita."""
