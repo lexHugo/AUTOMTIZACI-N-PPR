@@ -617,77 +617,46 @@ class PPR1001EgresosService:
 
         return meses_continuos
 
-    UPS_NEONATOLOGIA_EGRESOS = {"303707", "300707", "304202"}
-    UPS_PEDIATRIA_EGRESOS = {
-        "303701", "303703", "300704", "300706", "300708", "300709", "300705",
-        "300710", "300712", "304002", "304103", "300701", "300703", "303704",
-        "303705", "303706", "303708", "303709", "303710", "303712", "304201",
-    }
-    CODIGOS_SERVICIO_EXCLUIDOS_NEONATOLOGIA = {"NEOB"}
-
-    @classmethod
-    def _clasificar_servicio_egreso(
-        cls,
-        codigo_servicio: Optional[str],
-        codigo_ups: Optional[str],
-        nombre_servicio: Optional[str],
-        nombre_especialidad: Optional[str],
-        nombre_departamento: Optional[str],
-    ) -> Optional[str]:
-        """
-        Clasifica un servicio hospitalario en 'NEONATOLOGIA' o 'PEDIATRIA'.
-        Excluye el código de servicio 'NEOB' únicamente del cálculo de Neonatología;
-        Pediatría mantiene sus reglas sin cambios.
-        """
-        cod_serv = (codigo_servicio or "").strip().upper()
-        ups = (codigo_ups or "").strip()
-        texto_serv = cls._norm_header(f"{nombre_servicio or ''} {nombre_especialidad or ''}").upper()
-        texto_dpto = cls._norm_header(nombre_departamento or "").upper()
-
-        if cod_serv not in cls.CODIGOS_SERVICIO_EXCLUIDOS_NEONATOLOGIA and (
-            ups in cls.UPS_NEONATOLOGIA_EGRESOS or "NEONAT" in texto_serv or "UCIN" in texto_serv
-        ):
-            return "NEONATOLOGIA"
-
-        if (
-            ups in cls.UPS_PEDIATRIA_EGRESOS
-            or "PEDIATR" in texto_serv
-            or "PEDIATR" in texto_dpto
-        ):
-            return "PEDIATRIA"
-
-        return None
-
-    def obtener_cuadro_egresos(
+    def _consultar_conteo_mensual(
         self,
         db: Session,
+        departamentos_validos: Tuple[str, ...],
+        excluir_codigos_servicio: Optional[Tuple[str, ...]] = None,
         anio: Optional[int] = None,
         condicion_alta: Optional[str] = None,
         departamento: Optional[str] = None,
-    ) -> Dict[str, Any]:
+    ) -> Dict[str, int]:
         """
-        Ejecuta una agregación SQL directa de la cantidad de egresos hospitalarios
-        únicamente para los servicios de Pediatría y Neonatología, mes a mes
-        (excluyendo el código de servicio 'NEOB' únicamente en Neonatología).
+        Ejecuta la consulta SQL agregada por mes (STRFTIME('%Y-%m', fecha_egreso))
+        contando `eh.id_servicio_egreso` según `sh.nombre_departamento` y exclusiones.
         """
+        periodo_expr = func.strftime("%Y-%m", EgresoHospitalarioModel.fecha_egreso)
+
         query = (
             db.query(
-                ServicioHospitalarioModel.codigo_servicio,
-                ServicioHospitalarioModel.codigo_ups,
-                ServicioHospitalarioModel.nombre_servicio,
-                ServicioHospitalarioModel.nombre_especialidad,
-                ServicioHospitalarioModel.nombre_departamento,
-                EgresoHospitalarioModel.mes_periodo,
-                func.count(EgresoHospitalarioModel.id).label("total"),
+                periodo_expr.label("mes"),
+                func.count(EgresoHospitalarioModel.id_servicio_egreso).label("total"),
             )
             .join(
                 ServicioHospitalarioModel,
                 EgresoHospitalarioModel.id_servicio_egreso == ServicioHospitalarioModel.id,
             )
+            .filter(
+                func.upper(func.trim(ServicioHospitalarioModel.nombre_departamento)).in_(
+                    departamentos_validos
+                )
+            )
         )
 
+        if excluir_codigos_servicio:
+            query = query.filter(
+                func.upper(func.trim(ServicioHospitalarioModel.codigo_servicio)).notin_(
+                    excluir_codigos_servicio
+                )
+            )
+
         if anio:
-            query = query.filter(EgresoHospitalarioModel.mes_periodo.like(f"{anio}-%"))
+            query = query.filter(func.strftime("%Y", EgresoHospitalarioModel.fecha_egreso) == str(anio))
 
         if condicion_alta and condicion_alta.strip().lower() not in ("todos", "all", ""):
             patron_cond = f"%{condicion_alta.strip().upper()}%"
@@ -697,28 +666,41 @@ class PPR1001EgresosService:
             patron_dpto = f"%{departamento.strip().upper()}%"
             query = query.filter(func.upper(ServicioHospitalarioModel.nombre_departamento).like(patron_dpto))
 
-        rows = (
-            query.group_by(
-                ServicioHospitalarioModel.codigo_servicio,
-                ServicioHospitalarioModel.codigo_ups,
-                ServicioHospitalarioModel.nombre_servicio,
-                ServicioHospitalarioModel.nombre_especialidad,
-                ServicioHospitalarioModel.nombre_departamento,
-                EgresoHospitalarioModel.mes_periodo,
-            )
-            .all()
+        rows = query.group_by(periodo_expr).all()
+        return {mes: int(total) for mes, total in rows if mes}
+
+    def obtener_cuadro_egresos(
+        self,
+        db: Session,
+        anio: Optional[int] = None,
+        condicion_alta: Optional[str] = None,
+        departamento: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Ejecuta las consultas SQL directas para Pediatría (sh.nombre_departamento = 'PEDIATRIA')
+        y Neonatología (sh.nombre_departamento = 'NEONATOLOGIA' AND sh.codigo_servicio <> 'NEOB').
+        """
+        conteo_ped = self._consultar_conteo_mensual(
+            db=db,
+            departamentos_validos=("PEDIATRIA", "PEDIATRÍA"),
+            anio=anio,
+            condicion_alta=condicion_alta,
+            departamento=departamento,
+        )
+        conteo_neo = self._consultar_conteo_mensual(
+            db=db,
+            departamentos_validos=("NEONATOLOGIA", "NEONATOLOGÍA"),
+            excluir_codigos_servicio=("NEOB",),
+            anio=anio,
+            condicion_alta=condicion_alta,
+            departamento=departamento,
         )
 
-        conteo_servicio_mes: Dict[str, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
-        meses_con_datos = set()
-
-        for cod_serv, cod_ups, nom_serv, nom_esp, nom_dpto, mes, total in rows:
-            s_key = self._clasificar_servicio_egreso(cod_serv, cod_ups, nom_serv, nom_esp, nom_dpto)
-            if not s_key:
-                continue
-            conteo_servicio_mes[s_key][mes] += int(total)
-            if mes and mes != "Sin fecha":
-                meses_con_datos.add(mes)
+        conteo_servicio_mes: Dict[str, Dict[str, int]] = {
+            "PEDIATRIA": conteo_ped,
+            "NEONATOLOGIA": conteo_neo,
+        }
+        meses_con_datos = set(conteo_ped.keys()) | set(conteo_neo.keys())
 
         if not meses_con_datos:
             return {
