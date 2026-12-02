@@ -1,5 +1,5 @@
 from typing import Generator
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from app.infrastructure.config.settings import settings
 
@@ -13,8 +13,22 @@ if db_url.startswith("sqlite"):
     engine = create_engine(
         db_url,
         echo=settings.API_DEBUG,
-        connect_args={"check_same_thread": False},  # Permite concurrencia de hilos en FastAPI con SQLite
+        connect_args={
+            "check_same_thread": False,  # Permite concurrencia de hilos en FastAPI con SQLite
+            "timeout": 30,
+        },
     )
+
+    @event.listens_for(engine, "connect")
+    def _set_sqlite_pragmas(dbapi_connection, _connection_record):
+        """Configura SQLite en modo WAL para acelerar inserciones y evitar bloqueos en lectura."""
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL;")
+        cursor.execute("PRAGMA synchronous=NORMAL;")
+        cursor.execute("PRAGMA temp_store=MEMORY;")
+        cursor.execute("PRAGMA cache_size=-64000;")
+        cursor.execute("PRAGMA busy_timeout=30000;")
+        cursor.close()
 else:
     engine = create_engine(
         db_url,
