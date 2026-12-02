@@ -29,8 +29,9 @@ class ArchivoCargadoModel(Base):
     usuario_responsable = Column(String(100), default="estadistica", nullable=False)
     estado = Column(String(50), default="CONSOLIDADO", nullable=False)  # "CONSOLIDADO", "EN_REVISION", "CERRADO"
 
-    # Relación con las citas contenidas en este archivo
+    # Relación con las citas y egresos contenidos en este archivo
     citas = relationship("CitaHISModel", back_populates="archivo", cascade="all, delete-orphan")
+    egresos = relationship("EgresoHospitalarioModel", back_populates="archivo", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<ArchivoCargado(id={self.id}, nombre='{self.nombre_archivo}', meses='{self.meses_detectados}')>"
@@ -116,3 +117,81 @@ class ItemDiagnosticoModel(Base):
 
     def __repr__(self):
         return f"<ItemDiagnostico(id_cita='{self.id_cita}', item='{self.codigo_item}', dx='{self.tipo_diagnostico}')>"
+
+
+class ServicioHospitalarioModel(Base):
+    """
+    Tabla Dimensión de Servicios Hospitalarios (consolida Servicio, Especialidad y Departamento).
+    Utilizada para clasificar y agrupar los egresos hospitalarios por servicio, UPS, especialidad o departamento.
+    """
+    __tablename__ = "servicios_hospitalarios"
+
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
+    codigo_servicio = Column(String(50), unique=True, index=True, nullable=False)
+    codigo_ups = Column(String(50), index=True, nullable=True)
+    nombre_servicio = Column(String(150), index=True, nullable=False)
+    nombre_especialidad = Column(String(150), index=True, nullable=True)
+    nombre_departamento = Column(String(150), index=True, nullable=True)
+
+    # Relaciones
+    egresos_como_ingreso = relationship(
+        "EgresoHospitalarioModel",
+        foreign_keys="EgresoHospitalarioModel.id_servicio_ingreso",
+        back_populates="servicio_ingreso",
+    )
+    egresos_como_egreso = relationship(
+        "EgresoHospitalarioModel",
+        foreign_keys="EgresoHospitalarioModel.id_servicio_egreso",
+        back_populates="servicio_egreso",
+    )
+
+    def __repr__(self):
+        return (
+            f"<ServicioHospitalario(codigo='{self.codigo_servicio}', "
+            f"ups='{self.codigo_ups}', nombre='{self.nombre_servicio}')>"
+        )
+
+
+class EgresoHospitalarioModel(Base):
+    """
+    Tabla de Hechos de Egresos Hospitalarios (versión analítica de ATENCION_HOSPITALARIA).
+    Cada registro representa un egreso hospitalario único identificado por `cuenta_atencion`.
+    """
+    __tablename__ = "egresos_hospitalarios"
+
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
+    cuenta_atencion = Column(String(100), unique=True, index=True, nullable=False)
+    id_episodio = Column(String(100), index=True, nullable=True)
+    id_archivo = Column(Integer, ForeignKey("archivos_cargados.id"), index=True, nullable=True)
+    id_servicio_ingreso = Column(Integer, ForeignKey("servicios_hospitalarios.id"), index=True, nullable=True)
+    id_servicio_egreso = Column(Integer, ForeignKey("servicios_hospitalarios.id"), index=True, nullable=False)
+    fecha_ingreso = Column(Date, index=True, nullable=True)
+    fecha_egreso = Column(Date, index=True, nullable=False)
+    mes_periodo = Column(String(7), index=True, nullable=False)  # Formato: "YYYY-MM" (derivado de fecha_egreso)
+    dias_estancia = Column(Integer, default=0, nullable=True)
+    condicion_alta = Column(String(100), index=True, nullable=True)
+    tipo_alta = Column(String(100), nullable=True)
+    tipo_gravedad = Column(String(100), nullable=True)
+
+    # Relaciones
+    archivo = relationship("ArchivoCargadoModel", back_populates="egresos")
+    servicio_ingreso = relationship(
+        "ServicioHospitalarioModel",
+        foreign_keys=[id_servicio_ingreso],
+        back_populates="egresos_como_ingreso",
+    )
+    servicio_egreso = relationship(
+        "ServicioHospitalarioModel",
+        foreign_keys=[id_servicio_egreso],
+        back_populates="egresos_como_egreso",
+    )
+
+    __table_args__ = (
+        Index("ix_egresos_periodo_servicio", "mes_periodo", "id_servicio_egreso"),
+    )
+
+    def __repr__(self):
+        return (
+            f"<EgresoHospitalario(cuenta='{self.cuenta_atencion}', "
+            f"egreso='{self.fecha_egreso}', servicio_egreso_id={self.id_servicio_egreso})>"
+        )
