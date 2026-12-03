@@ -379,17 +379,9 @@ const ACTIVIDADES_PPR = [
 ];
 
 // Variables de Estado en Memoria
-let currentFile = null;
 let datosCargados = null;
 
 // Elementos DOM
-const dropzone = document.getElementById('dropzone');
-const fileInput = document.getElementById('fileInput');
-const fileLabel = document.getElementById('fileLabel');
-const fileInfo = document.getElementById('fileInfo');
-const fileName = document.getElementById('fileName');
-const processBtn = document.getElementById('processBtn');
-const resetBtn = document.getElementById('resetBtn');
 const alertBox = document.getElementById('alertBox');
 
 const resultsTopBar = document.getElementById('resultsTopBar');
@@ -415,7 +407,6 @@ async function iniciarApp() {
         if (persistedFileName) persistedFileName.textContent = "Data Mart (SQLite)";
         if (persistedTime) persistedTime.textContent = `(Meses: ${data.meses.length})`;
         if (persistedBadge) persistedBadge.classList.remove('hidden');
-        if (resetBtn) resetBtn.classList.remove('hidden');
 
         poblarMatrizMensual(data);
         resultsTopBar.classList.remove('hidden');
@@ -445,129 +436,6 @@ function limpiarResiduosStorage() {
   }
 }
 
-// =========================================================================
-// 2. DRAG AND DROP & SELECCIÓN DE ARCHIVO EXCEL
-// =========================================================================
-if (dropzone && fileInput) {
-  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-    dropzone.addEventListener(eventName, preventDefaults, false);
-  });
-
-  function preventDefaults(e) {
-    e.preventDefault();
-    e.stopPropagation();
-  }
-
-  ['dragenter', 'dragover'].forEach(eventName => {
-    dropzone.addEventListener(eventName, () => {
-      dropzone.classList.add('border-sky-500', 'bg-sky-50/50');
-    }, false);
-  });
-
-  ['dragleave', 'drop'].forEach(eventName => {
-    dropzone.addEventListener(eventName, () => {
-      dropzone.classList.remove('border-sky-500', 'bg-sky-50/50');
-    }, false);
-  });
-
-  dropzone.addEventListener('drop', (e) => {
-    const dt = e.dataTransfer;
-    const files = dt.files;
-    if (files.length > 0) handleFile(files[0]);
-  });
-
-  fileInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) handleFile(e.target.files[0]);
-  });
-}
-
-function handleFile(file) {
-  const lowerName = file.name.toLowerCase();
-  if (!lowerName.endsWith('.xlsx') && !lowerName.endsWith('.xls') && !lowerName.endsWith('.csv')) {
-    showAlert('El archivo seleccionado no es un formato válido (.xlsx, .xls o .csv).', 'error');
-    return;
-  }
-  currentFile = file;
-  fileName.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
-  fileLabel.classList.add('hidden');
-  fileInfo.classList.remove('hidden');
-  fileInfo.classList.add('inline-flex');
-  processBtn.disabled = false;
-  resetBtn.classList.remove('hidden');
-  hideAlert();
-}
-
-resetBtn.addEventListener('click', () => {
-  currentFile = null;
-  datosCargados = null;
-
-  fileInput.value = '';
-  fileLabel.classList.remove('hidden');
-  fileInfo.classList.add('hidden');
-  fileInfo.classList.remove('inline-flex');
-  processBtn.disabled = true;
-  resetBtn.classList.add('hidden');
-  persistedBadge.classList.add('hidden');
-
-  resultsTopBar.classList.add('hidden');
-  resultsSection.classList.add('hidden');
-
-  const thead = document.getElementById('matrixThead');
-  const tbody = document.getElementById('matrixTbody');
-  const badge = document.getElementById('matrixMonthsCountBadge');
-  if (thead) thead.innerHTML = '';
-  if (tbody) tbody.innerHTML = '';
-  if (badge) badge.textContent = '0 Meses';
-
-  hideAlert();
-});
-
-processBtn.addEventListener('click', async () => {
-  if (!currentFile) return;
-
-  const formData = new FormData();
-  formData.append('file', currentFile);
-
-  processBtn.disabled = true;
-  processBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Procesando archivo HIS...</span>';
-  hideAlert();
-
-  try {
-    const response = await fetch('/api/v1/ppr1001/procesar', {
-      method: 'POST',
-      body: formData,
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.detail || 'Ocurrió un error al procesar el archivo HIS (Excel o CSV).');
-    }
-
-    datosCargados = data;
-
-    // Actualizar badge con nombre de archivo subido
-    persistedFileName.textContent = currentFile.name;
-    persistedTime.textContent = `(Cargado: ${new Date().toLocaleTimeString()})`;
-    persistedBadge.classList.remove('hidden');
-
-    // Poblar matriz mensual
-    poblarMatrizMensual(data);
-
-    resultsTopBar.classList.remove('hidden');
-    resultsSection.classList.remove('hidden');
-
-    showAlert('¡Archivo procesado con éxito! Todas las fórmulas y la matriz mensual han sido calculadas.', 'success');
-    resultsTopBar.scrollIntoView({ behavior: 'smooth' });
-
-  } catch (err) {
-    showAlert(err.message, 'error');
-  } finally {
-    processBtn.disabled = false;
-    processBtn.innerHTML = '<i class="fa-solid fa-calculator"></i> <span>Procesar Indicadores</span>';
-  }
-});
-
 // Botón: Consultar Acumulado directamente desde el Data Mart SQLite
 const btnConsultarDatamart = document.getElementById('btnConsultarDatamart');
 if (btnConsultarDatamart) {
@@ -588,13 +456,12 @@ if (btnConsultarDatamart) {
       poblarMatrizMensual(data);
       resultsTopBar.classList.remove('hidden');
       resultsSection.classList.remove('hidden');
-      showAlert('¡Datos acumulados cargados exitosamente desde la base de datos Data Mart!', 'success');
-      resultsTopBar.scrollIntoView({ behavior: 'smooth' });
+      showAlert('¡Datos acumulados actualizados desde la base de datos Data Mart!', 'success');
     } catch (err) {
       showAlert(err.message, 'error');
     } finally {
       btnConsultarDatamart.disabled = false;
-      btnConsultarDatamart.innerHTML = '<i class="fa-solid fa-database text-emerald-300"></i> <span>Ver Acumulado en Base de Datos</span>';
+      btnConsultarDatamart.innerHTML = '<i class="fa-solid fa-arrows-rotate text-emerald-300"></i> <span>Actualizar Acumulado</span>';
     }
   });
 }
