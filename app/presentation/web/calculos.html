@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cálculos PP &bull; Atenciones por UPS Mes a Mes</title>
+  <title>Cálculos PP &bull; Atenciones y Egresos Hospitalarios</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
@@ -28,10 +28,10 @@
             </div>
             <div>
               <div class="flex items-center gap-2">
-                <h1 class="text-xl font-bold tracking-tight">Producción de Atenciones por UPS</h1>
-                <span class="bg-amber-400/30 text-amber-100 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300/30">Citas Únicas</span>
+                <h1 class="text-xl font-bold tracking-tight">Producción: Atenciones y Egresos</h1>
+                <span class="bg-amber-400/30 text-amber-100 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300/30">Pediatría &amp; Neonatología</span>
               </div>
-              <p class="text-sky-100 text-xs hidden sm:block">Conteo de atenciones por servicio médico evitando duplicación por diagnósticos</p>
+              <p class="text-sky-100 text-xs hidden sm:block">Cuadro unificado de atenciones médicas únicas y egresos hospitalarios mes a mes</p>
             </div>
           </div>
         </div>
@@ -44,11 +44,11 @@
           </a>
           <span class="px-3.5 py-1.5 rounded-xl bg-white text-slate-800 font-bold text-xs shadow-sm flex items-center gap-2">
             <i class="fa-solid fa-table-list text-amber-600"></i>
-            <span>Atenciones por UPS</span>
+            <span>Atenciones &amp; Egresos</span>
           </span>
-          <a href="/egresos" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-2 shadow-xs" title="Ir al Cuadro de Egresos Hospitalarios">
-            <i class="fa-solid fa-bed-pulse text-sky-300"></i>
-            <span>Egresos Hospitalarios</span>
+          <a href="/cargas" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-2 shadow-xs" title="Ir al Centro de Carga de Archivos">
+            <i class="fa-solid fa-cloud-arrow-up text-sky-300"></i>
+            <span>Carga de Datos</span>
           </a>
         </div>
 
@@ -62,27 +62,39 @@
   <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
 
     <!-- 1. BARRA DE FILTROS Y PARÁMETROS DE CÁLCULO -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-filter text-amber-600"></i>
-            Criterios de Conteo de Atenciones
+            Criterios de Cálculo Consolidado
           </h2>
-          <p class="text-xs text-slate-500">Se contabiliza 1 atención por cada cita médica única registrada en el Data Mart</p>
+          <p class="text-xs text-slate-500">Compara por servicio las <strong>Atenciones</strong> (citas únicas HIS) y los <strong>Egresos</strong> hospitalarios</p>
         </div>
 
-        <!-- Controles de Filtro -->
-        <div class="flex items-center gap-3 flex-wrap w-full md:w-auto">
+        <!-- Controles de Filtro y Carga -->
+        <div class="flex items-center gap-3 flex-wrap w-full lg:w-auto">
           
-          <!-- Filtro de Profesión -->
+          <!-- Filtro de Profesión (Atenciones) -->
           <div class="flex flex-col gap-1">
-            <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Profesional Responsable</label>
+            <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Profesional (Atención)</label>
             <select id="filtroProfesion" class="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition">
-              <option value="todos">Todos los Profesionales (Excluye Cód 29)</option>
+              <option value="todos">Todos (Excluye Cód 29)</option>
               <option value="1">🩺 Solo Médicos (Cod 01)</option>
               <option value="2">💉 Solo Enfermeras (Cod 02)</option>
+            </select>
+          </div>
+
+          <!-- Filtro de Condición de Alta (Egresos) -->
+          <div class="flex flex-col gap-1">
+            <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Condición (Egreso)</label>
+            <select id="filtroCondicionAlta" class="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
+              <option value="todos" selected>Todas las Condiciones</option>
+              <option value="ALTA">Alta Médica</option>
+              <option value="FALLECIDO">Fallecido</option>
+              <option value="REFERIDO">Referido / Transferido</option>
+              <option value="RETIRO">Retiro Voluntario</option>
             </select>
           </div>
 
@@ -99,16 +111,7 @@
           <div class="flex flex-col gap-1 sm:self-end">
             <button id="btnCalcularCuadro" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl text-xs flex items-center gap-2 transition shadow-xs">
               <i class="fa-solid fa-arrows-rotate"></i>
-              <span>Calcular Atenciones</span>
-            </button>
-          </div>
-
-          <!-- Botón de Cargar Maestro de Personal -->
-          <div class="flex flex-col gap-1 sm:self-end">
-            <input type="file" id="fileMaestroPersonal" accept=".xlsx,.xls,.csv" class="hidden" />
-            <button id="btnSubirMaestro" type="button" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-800 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5 transition shadow-xs" title="Cargar catálogo de Médicos y Personal de Salud">
-              <i class="fa-solid fa-cloud-arrow-up text-amber-300"></i>
-              <span>Cargar Maestro Personal</span>
+              <span>Actualizar Cuadro</span>
             </button>
           </div>
 
@@ -118,7 +121,7 @@
     </div>
 
     <!-- 2. TARJETAS DE RESUMEN EJECUTIVO (KPIs) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       
       <!-- KPI 1: Atenciones Totales Validadas -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
@@ -126,7 +129,7 @@
           <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Atenciones Efectivas</span>
           <h3 class="text-2xl font-extrabold text-slate-800 mt-0.5" id="kpiAtencionesValidadas">0</h3>
           <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
-            <i class="fa-solid fa-check"></i> Citas médicas únicas
+            <i class="fa-solid fa-check"></i> Citas únicas (Pediatría y Neonatología)
           </span>
         </div>
         <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
@@ -134,12 +137,26 @@
         </div>
       </div>
 
-      <!-- KPI 2: Total Citas en Bruto Evaluadas -->
+      <!-- KPI 2: Total Egresos Hospitalarios -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Egresos</span>
+          <h3 class="text-2xl font-extrabold text-slate-800 mt-0.5" id="kpiTotalEgresos">0</h3>
+          <span class="text-[11px] text-sky-600 font-semibold flex items-center gap-1 mt-0.5">
+            <i class="fa-solid fa-bed-pulse"></i> Egresos (Pediatría y Neonatología)
+          </span>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-bed-pulse"></i>
+        </div>
+      </div>
+
+      <!-- KPI 3: Total Citas en Bruto Evaluadas -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
         <div>
           <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Citas Evaluadas</span>
           <h3 class="text-2xl font-extrabold text-slate-800 mt-0.5" id="kpiCitasEvaluadas">0</h3>
-          <span class="text-[11px] text-slate-500 font-medium mt-0.5 block">Total en base de datos</span>
+          <span class="text-[11px] text-slate-500 font-medium mt-0.5 block">Total en base de datos HIS</span>
         </div>
         <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
           <i class="fa-solid fa-database"></i>
@@ -148,7 +165,7 @@
 
     </div>
 
-    <!-- 3. CUADRO PRINCIPAL: ATENCIONES POR UPS MES A MES -->
+    <!-- 3. CUADRO PRINCIPAL FUSIONADO: ATENCIONES Y EGRESOS POR SERVICIO MES A MES -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       
       <!-- Cabecera del Cuadro -->
@@ -158,8 +175,8 @@
             <i class="fa-solid fa-table"></i>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900">Cuadro Consolidado de Atenciones: Pediatría y Neonatología</h3>
-            <p class="text-xs text-slate-500">Pediatría (Consolidado de UPSs Pediátricas) y Neonatología mes a mes</p>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Cuadro Consolidado: Atenciones y Egresos Hospitalarios</h3>
+            <p class="text-xs text-slate-500">Pediatría y Neonatología desglosados por tipo de registro (ATENCIÓN / EGRESO) mes a mes</p>
           </div>
         </div>
 
@@ -176,13 +193,14 @@
         <span><strong>Aviso de Brecha Mensual:</strong> Se detectaron meses sin datos cargados: <strong id="cuadroGapList" class="text-amber-800"></strong>. La matriz muestra sus columnas en <strong>guión (-)</strong> para conservar la continuidad cronológica.</span>
       </div>
 
-      <!-- TABLA DE RESULTADOS POR UPS -->
+      <!-- TABLA FUSIONADA DE ATENCIONES Y EGRESOS -->
       <div class="overflow-x-auto max-h-[70vh]">
         <table class="w-full text-left text-xs border-collapse">
           <thead class="bg-slate-100 text-slate-700 uppercase tracking-wider font-semibold border-b border-slate-200 sticky top-0 z-20 shadow-xs" id="tablaUpsThead">
             <tr>
               <th class="py-3 px-4 w-32 border-r border-slate-200">Código UPS</th>
-              <th class="py-3 px-4 min-w-[280px] border-r border-slate-200">Servicio / Especialidad</th>
+              <th class="py-3 px-4 min-w-[220px] border-r border-slate-200">Servicio</th>
+              <th class="py-3 px-4 w-32 text-center border-r border-slate-200">Tipo</th>
               <th class="py-3 px-4 text-center bg-amber-100/70 text-amber-950 font-extrabold min-w-[120px]">
                 Total Acumulado
               </th>
@@ -190,9 +208,9 @@
           </thead>
           <tbody id="tablaUpsTbody" class="divide-y divide-slate-100 bg-white">
             <tr>
-              <td colspan="3" class="p-8 text-center text-slate-400">
+              <td colspan="4" class="p-8 text-center text-slate-400">
                 <i class="fa-solid fa-spinner fa-spin text-lg mb-2 block text-amber-600"></i>
-                Cargando producción de atenciones por servicio desde el Data Mart...
+                Cargando atenciones y egresos desde el Data Mart...
               </td>
             </tr>
           </tbody>
@@ -201,12 +219,18 @@
 
       <!-- Barra de Estado Inferior -->
       <div class="p-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
-        <div class="flex items-center gap-2">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <span>Cada fila representa una Unidad Productora de Servicios (UPS). Los totales mensuales y generales no duplican diagnósticos.</span>
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span><strong>ATENCIONES</strong></span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            <span><strong>EGRESOS HOSPITALARIOS</strong></span>
+          </span>
         </div>
         <div class="text-slate-400">
-          Programa Presupuestal PPR 1001 &bull; Atenciones Únicas
+          Programa Presupuestal PPR 1001 &bull; Atenciones y Egresos
         </div>
       </div>
 
@@ -217,12 +241,12 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
     <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
-      Programa Presupuestal PPR1001 &bull; Producción Asistencial por Servicio (UPS)
+      Programa Presupuestal PPR1001 &bull; Producción Asistencial y Egresos Hospitalarios
     </div>
   </footer>
 
   <!-- ========================================================================= -->
-  <!-- JAVASCRIPT: LÓGICA DE CONSUMO Y RENDERIZACIÓN DINÁMICA                   -->
+  <!-- JAVASCRIPT: LÓGICA DE CONSUMO UNIFICADO Y RENDERIZACIÓN                   -->
   <!-- ========================================================================= -->
   <script>
     const NOMBRES_MESES = {
@@ -239,8 +263,63 @@
       return mesKey;
     }
 
+    function mostrarAlerta(mensaje, tipo = 'info') {
+      const box = document.getElementById('cuadroAlertBox');
+      if (!box) return;
+      const estilos = {
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+        error: 'bg-rose-50 border-rose-200 text-rose-800',
+        info: 'bg-sky-50 border-sky-200 text-sky-800',
+      };
+      const iconos = {
+        success: 'fa-circle-check text-emerald-600',
+        error: 'fa-circle-exclamation text-rose-600',
+        info: 'fa-circle-info text-sky-600',
+      };
+      box.className = `p-3 rounded-xl text-xs border flex items-start gap-2.5 ${estilos[tipo] || estilos.info}`;
+      box.innerHTML = `<i class="fa-solid ${iconos[tipo] || iconos.info} mt-0.5"></i> <div>${mensaje}</div>`;
+      box.classList.remove('hidden');
+    }
+
+    function generarRangoMesesContinuo(mesesConDatos) {
+      const validos = [];
+      mesesConDatos.forEach(m => {
+        const parts = String(m).split('-');
+        if (parts.length === 2) {
+          const y = parseInt(parts[0], 10);
+          const mInt = parseInt(parts[1], 10);
+          if (!isNaN(y) && !isNaN(mInt) && mInt >= 1 && mInt <= 12) {
+            validos.push([y, mInt]);
+          }
+        }
+      });
+      if (validos.length === 0) return Array.from(mesesConDatos).sort();
+
+      validos.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+      let [currY, currM] = validos[0];
+      const [maxY, maxM] = validos[validos.length - 1];
+
+      const resultado = [];
+      while (currY < maxY || (currY === maxY && currM <= maxM)) {
+        resultado.push(`${String(currY).padStart(4, '0')}-${String(currM).padStart(2, '0')}`);
+        currM += 1;
+        if (currM > 12) {
+          currM = 1;
+          currY += 1;
+        }
+      }
+      return resultado;
+    }
+
+    function normalizarClaveServicio(nombreServicio) {
+      const upper = String(nombreServicio || '').toUpperCase();
+      if (upper.includes('NEONAT')) return 'NEONATOLOGIA';
+      return 'PEDIATRIA';
+    }
+
     async function cargarCuadroUps() {
       const filtroProf = document.getElementById('filtroProfesion').value;
+      const filtroCondicion = document.getElementById('filtroCondicionAlta').value;
       const filtroAnio = document.getElementById('filtroAnio').value;
 
       const thead = document.getElementById('tablaUpsThead');
@@ -251,37 +330,55 @@
 
       tbody.innerHTML = `
         <tr>
-          <td colspan="15" class="p-8 text-center text-slate-400">
+          <td colspan="16" class="p-8 text-center text-slate-400">
             <i class="fa-solid fa-spinner fa-spin text-lg mb-2 block text-amber-600"></i>
-            Consultando producción por UPS...
+            Consultando atenciones y egresos hospitalarios...
           </td>
         </tr>
       `;
 
-      let url = '/api/v1/ppr1001/calculos/ups';
-      const params = new URLSearchParams();
-      if (filtroProf && filtroProf !== 'todos') params.append('cod_profesion', filtroProf);
-      if (filtroAnio && filtroAnio !== 'todos') params.append('anio', filtroAnio);
-      if (params.toString()) url += '?' + params.toString();
+      let urlAtenciones = '/api/v1/ppr1001/calculos/ups';
+      const paramsAt = new URLSearchParams();
+      if (filtroProf && filtroProf !== 'todos') paramsAt.append('cod_profesion', filtroProf);
+      if (filtroAnio && filtroAnio !== 'todos') paramsAt.append('anio', filtroAnio);
+      if (paramsAt.toString()) urlAtenciones += '?' + paramsAt.toString();
+
+      let urlEgresos = '/api/v1/egresos/cuadro';
+      const paramsEg = new URLSearchParams();
+      if (filtroCondicion && filtroCondicion !== 'todos') paramsEg.append('condicion_alta', filtroCondicion);
+      if (filtroAnio && filtroAnio !== 'todos') paramsEg.append('anio', filtroAnio);
+      if (paramsEg.toString()) urlEgresos += '?' + paramsEg.toString();
 
       try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('No se pudo obtener el cálculo de atenciones por UPS.');
-        const data = await res.json();
+        const [resAt, resEg] = await Promise.all([fetch(urlAtenciones), fetch(urlEgresos)]);
+        if (!resAt.ok) throw new Error('No se pudo obtener el cálculo de atenciones por UPS.');
+        if (!resEg.ok) throw new Error('No se pudo obtener el cálculo de egresos hospitalarios.');
+
+        const dataAt = await resAt.json();
+        const dataEg = await resEg.json();
 
         // 1. Actualizar KPIs
-        const kpi = data.resumen_kpi || {};
-        document.getElementById('kpiAtencionesValidadas').textContent = (kpi.atenciones_validadas || 0).toLocaleString();
-        document.getElementById('kpiCitasEvaluadas').textContent = (kpi.total_citas_evaluadas || 0).toLocaleString();
+        const kpiAt = dataAt.resumen_kpi || {};
+        const kpiEg = dataEg.resumen_kpi || {};
+        document.getElementById('kpiAtencionesValidadas').textContent = (kpiAt.atenciones_validadas || 0).toLocaleString();
+        document.getElementById('kpiTotalEgresos').textContent = (kpiEg.total_egresos || 0).toLocaleString();
+        document.getElementById('kpiCitasEvaluadas').textContent = (kpiAt.total_citas_evaluadas || 0).toLocaleString();
 
-        const meses = data.meses || [];
-        const mesesFaltantes = new Set(data.meses_faltantes || []);
+        // 2. Unificar línea de tiempo mensual de Atenciones + Egresos
+        const faltantesAt = new Set(dataAt.meses_faltantes || []);
+        const faltantesEg = new Set(dataEg.meses_faltantes || []);
+        const mesesConDatos = new Set();
+
+        (dataAt.meses || []).forEach(m => { if (!faltantesAt.has(m)) mesesConDatos.add(m); });
+        (dataEg.meses || []).forEach(m => { if (!faltantesEg.has(m)) mesesConDatos.add(m); });
+
+        const meses = generarRangoMesesContinuo(mesesConDatos);
+        const mesesFaltantes = new Set(meses.filter(m => !mesesConDatos.has(m)));
 
         if (badgeMeses) {
           badgeMeses.textContent = `${meses.length} ${meses.length === 1 ? 'Mes' : 'Meses'}`;
         }
 
-        // Manejo de alerta de brecha mensual
         if (gapAlert && gapList) {
           if (mesesFaltantes.size > 0) {
             gapList.textContent = Array.from(mesesFaltantes).map(formatearMes).join(', ');
@@ -291,22 +388,28 @@
           }
         }
 
-        if (data.filas.length === 0) {
-          tbody.innerHTML = `
-            <tr>
-              <td colspan="15" class="p-8 text-center text-slate-400">
-                No se encontraron atenciones registradas para los filtros seleccionados.
-              </td>
-            </tr>
-          `;
-          return;
-        }
+        // Indexar filas por clave de servicio ('PEDIATRIA' / 'NEONATOLOGIA')
+        const mapaAt = {};
+        (dataAt.filas || []).forEach(f => {
+          mapaAt[normalizarClaveServicio(f.nombre_servicio)] = f;
+        });
 
-        // 2. Construir Thead dinámico con los meses continuos
+        const mapaEg = {};
+        (dataEg.filas || []).forEach(f => {
+          mapaEg[normalizarClaveServicio(f.nombre_servicio)] = f;
+        });
+
+        const serviciosOrdenados = [
+          { key: 'PEDIATRIA', codigo: 'PEDIATRÍA', nombre: 'Pediatría' },
+          { key: 'NEONATOLOGIA', codigo: '303707', nombre: 'Neonatología' },
+        ];
+
+        // 3. Construir Thead dinámico con columna Tipo (ATENCION / EGRESO) después de Servicio
         let theadHtml = `
           <tr>
             <th class="py-3 px-4 w-32 border-r border-slate-200">Código UPS</th>
-            <th class="py-3 px-4 min-w-[260px] border-r border-slate-200">Servicio / Especialidad</th>
+            <th class="py-3 px-4 min-w-[200px] border-r border-slate-200">Servicio</th>
+            <th class="py-3 px-3 w-28 text-center border-r border-slate-200">Tipo</th>
         `;
 
         meses.forEach(m => {
@@ -330,39 +433,60 @@
         });
 
         theadHtml += `
-            <th class="py-3 px-4 text-center bg-amber-100/70 text-amber-950 font-extrabold min-w-[120px]">
+            <th class="py-3 px-4 text-center bg-slate-200/70 text-slate-900 font-extrabold min-w-[120px]">
               Total Acumulado
             </th>
           </tr>
         `;
         thead.innerHTML = theadHtml;
 
-        // 3. Construir Filas por UPS
-        let tbodyHtml = '';
-        data.filas.forEach(f => {
-          tbodyHtml += `
-            <tr class="hover:bg-slate-50/80 transition">
-              <td class="py-2.5 px-4 font-mono font-bold text-slate-700 border-r border-slate-100">
-                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">${f.codigo_ups}</span>
+        if (meses.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="4" class="p-8 text-center text-slate-400">
+                No se encontraron atenciones ni egresos registrados para los filtros seleccionados.
               </td>
-              <td class="py-2.5 px-4 font-medium text-slate-800 border-r border-slate-100">
+            </tr>
+          `;
+          return;
+        }
+
+        // 4. Construir Filas Fusionadas (por cada Servicio: fila ATENCION y debajo fila EGRESO)
+        let tbodyHtml = '';
+
+        serviciosOrdenados.forEach(serv => {
+          const filaAt = mapaAt[serv.key] || { codigo_ups: serv.codigo, nombre_servicio: serv.nombre, mensual: {}, total_acumulado: 0 };
+          const filaEg = mapaEg[serv.key] || { codigo_ups: serv.codigo, nombre_servicio: serv.nombre, mensual: {}, total_acumulado: 0 };
+          const codigoMostrar = filaAt.codigo_ups || filaEg.codigo_ups || serv.codigo;
+
+          // Fila 1 del Servicio: ATENCION
+          tbodyHtml += `
+            <tr class="hover:bg-amber-50/30 transition border-t border-slate-200">
+              <td rowspan="2" class="py-3 px-4 font-mono font-bold text-slate-700 border-r border-slate-200 align-middle bg-white">
+                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">${codigoMostrar}</span>
+              </td>
+              <td rowspan="2" class="py-3 px-4 font-semibold text-slate-800 border-r border-slate-200 align-middle bg-white">
                 <div class="flex items-center gap-2">
-                  <i class="fa-solid fa-door-open text-amber-600/70 text-xs"></i>
-                  <span>${f.nombre_servicio}</span>
+                  <i class="fa-solid fa-hospital text-amber-600/80 text-xs"></i>
+                  <span>${serv.nombre}</span>
                 </div>
+              </td>
+              <td class="py-2.5 px-3 text-center border-r border-slate-200">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[10px] tracking-wider">
+                  ATENCION
+                </span>
               </td>
           `;
 
           meses.forEach(m => {
-            const esFaltante = mesesFaltantes.has(m);
-            if (esFaltante) {
+            if (mesesFaltantes.has(m)) {
               tbodyHtml += `
                 <td class="py-2.5 px-3 text-center border-r border-amber-100 bg-amber-50/20 font-mono text-slate-400">
                   <span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 text-xs font-semibold">-</span>
                 </td>
               `;
             } else {
-              const cant = f.mensual[m] || 0;
+              const cant = (filaAt.mensual && filaAt.mensual[m]) || 0;
               tbodyHtml += `
                 <td class="py-2.5 px-3 text-center border-r border-slate-100 font-mono ${cant > 0 ? 'font-bold text-slate-800 bg-amber-50/30' : 'text-slate-300'}">
                   ${cant > 0 ? `<span class="inline-block px-2 py-0.5 rounded bg-amber-100/80 text-amber-900 font-bold text-xs">${cant.toLocaleString()}</span>` : '0'}
@@ -373,37 +497,93 @@
 
           tbodyHtml += `
               <td class="py-2.5 px-4 text-center font-mono font-extrabold bg-slate-50 text-slate-800">
-                <span class="inline-block px-2.5 py-0.5 rounded-lg ${f.total_acumulado > 0 ? 'bg-amber-600 text-white shadow-xs' : 'bg-slate-200 text-slate-500'}">
-                  ${f.total_acumulado.toLocaleString()}
+                <span class="inline-block px-2.5 py-0.5 rounded-lg ${(filaAt.total_acumulado || 0) > 0 ? 'bg-amber-600 text-white shadow-xs' : 'bg-slate-200 text-slate-500'}">
+                  ${(filaAt.total_acumulado || 0).toLocaleString()}
+                </span>
+              </td>
+            </tr>
+          `;
+
+          // Fila 2 del Servicio (debajo): EGRESO
+          tbodyHtml += `
+            <tr class="hover:bg-sky-50/30 transition border-b border-slate-200">
+              <td class="py-2.5 px-3 text-center border-r border-slate-200">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 border border-sky-200 font-bold text-[10px] tracking-wider">
+                  EGRESO
+                </span>
+              </td>
+          `;
+
+          meses.forEach(m => {
+            if (mesesFaltantes.has(m)) {
+              tbodyHtml += `
+                <td class="py-2.5 px-3 text-center border-r border-amber-100 bg-amber-50/20 font-mono text-slate-400">
+                  <span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 text-xs font-semibold">-</span>
+                </td>
+              `;
+            } else {
+              const cant = (filaEg.mensual && filaEg.mensual[m]) || 0;
+              tbodyHtml += `
+                <td class="py-2.5 px-3 text-center border-r border-slate-100 font-mono ${cant > 0 ? 'font-bold text-slate-800 bg-sky-50/30' : 'text-slate-300'}">
+                  ${cant > 0 ? `<span class="inline-block px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-bold text-xs">${cant.toLocaleString()}</span>` : '0'}
+                </td>
+              `;
+            }
+          });
+
+          tbodyHtml += `
+              <td class="py-2.5 px-4 text-center font-mono font-extrabold bg-slate-50 text-slate-800">
+                <span class="inline-block px-2.5 py-0.5 rounded-lg ${(filaEg.total_acumulado || 0) > 0 ? 'bg-sky-600 text-white shadow-xs' : 'bg-slate-200 text-slate-500'}">
+                  ${(filaEg.total_acumulado || 0).toLocaleString()}
                 </span>
               </td>
             </tr>
           `;
         });
 
-        // 4. Fila Final de TOTAL GENERAL (Pediatría + Neonatología)
+        // 5. Filas Finales de TOTAL GENERAL (Atenciones y debajo Egresos)
         tbodyHtml += `
           <tr class="bg-amber-50/90 font-extrabold border-t-2 border-amber-200">
-            <td colspan="2" class="py-3 px-4 text-amber-950 uppercase tracking-wider text-xs border-r border-amber-200">
-              <div class="flex items-center justify-between">
-                <span>TOTAL GENERAL (PEDIATRÍA Y NEONATOLOGÍA)</span>
-                <span class="text-[10px] text-amber-800 font-semibold lowercase">(${data.filas.length} servicios)</span>
-              </div>
+            <td colspan="2" rowspan="2" class="py-3 px-4 text-slate-900 uppercase tracking-wider text-xs border-r border-slate-200 align-middle bg-slate-100">
+              <span>TOTAL GENERAL (PEDIATRÍA Y NEONATOLOGÍA)</span>
+            </td>
+            <td class="py-2.5 px-3 text-center border-r border-amber-200">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-amber-200 text-amber-950 font-bold text-[10px] tracking-wider">ATENCION</span>
             </td>
         `;
 
         meses.forEach(m => {
-          const totMes = data.totales_por_mes[m] || 0;
+          const totMes = (dataAt.totales_por_mes && dataAt.totales_por_mes[m]) || 0;
           tbodyHtml += `
-            <td class="py-3 px-3 text-center border-r border-amber-200 font-mono text-amber-950 text-xs">
+            <td class="py-2.5 px-3 text-center border-r border-amber-200 font-mono text-amber-950 text-xs">
               ${totMes > 0 ? totMes.toLocaleString() : '-'}
             </td>
           `;
         });
 
         tbodyHtml += `
-            <td class="py-3 px-4 text-center font-mono text-sm bg-amber-200/80 text-amber-950 font-black">
-              ${(data.gran_total || 0).toLocaleString()}
+            <td class="py-2.5 px-4 text-center font-mono text-sm bg-amber-200/80 text-amber-950 font-black">
+              ${(dataAt.gran_total || 0).toLocaleString()}
+            </td>
+          </tr>
+          <tr class="bg-sky-50/90 font-extrabold border-t border-sky-200">
+            <td class="py-2.5 px-3 text-center border-r border-sky-200">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-sky-200 text-sky-950 font-bold text-[10px] tracking-wider">EGRESO</span>
+            </td>
+        `;
+
+        meses.forEach(m => {
+          const totMes = (dataEg.totales_por_mes && dataEg.totales_por_mes[m]) || 0;
+          tbodyHtml += `
+            <td class="py-2.5 px-3 text-center border-r border-sky-200 font-mono text-sky-950 text-xs">
+              ${totMes > 0 ? totMes.toLocaleString() : '-'}
+            </td>
+          `;
+        });
+
+        tbodyHtml += `
+            <td class="py-2.5 px-4 text-center font-mono text-sm bg-sky-200/80 text-sky-950 font-black">
+              ${(dataEg.gran_total || 0).toLocaleString()}
             </td>
           </tr>
         `;
@@ -413,7 +593,7 @@
       } catch (err) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="15" class="p-8 text-center text-rose-500">
+            <td colspan="16" class="p-8 text-center text-rose-500">
               <i class="fa-solid fa-triangle-exclamation text-lg mb-2 block"></i>
               Error: ${err.message}
             </td>
@@ -425,45 +605,8 @@
     // Eventos
     document.getElementById('btnCalcularCuadro').addEventListener('click', cargarCuadroUps);
     document.getElementById('filtroProfesion').addEventListener('change', cargarCuadroUps);
+    document.getElementById('filtroCondicionAlta').addEventListener('change', cargarCuadroUps);
     document.getElementById('filtroAnio').addEventListener('change', cargarCuadroUps);
-
-    // Carga de Maestro de Personal
-    const btnSubirMaestro = document.getElementById('btnSubirMaestro');
-    const fileMaestroPersonal = document.getElementById('fileMaestroPersonal');
-
-    if (btnSubirMaestro && fileMaestroPersonal) {
-      btnSubirMaestro.addEventListener('click', () => fileMaestroPersonal.click());
-
-      fileMaestroPersonal.addEventListener('change', async (e) => {
-        if (!e.target.files || e.target.files.length === 0) return;
-        const file = e.target.files[0];
-
-        btnSubirMaestro.disabled = true;
-        btnSubirMaestro.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Cargando maestro...</span>';
-
-        const formData = new FormData();
-        formData.append('file', file);
-
-        try {
-          const res = await fetch('/api/v1/ppr1001/datamart/personal/cargar-maestro', {
-            method: 'POST',
-            body: formData,
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.detail || 'Error al procesar el archivo maestro de personal.');
-
-          alert(`¡Éxito! ${data.mensaje}\nArchivo: ${data.nombre_archivo}\nRegistros procesados: ${data.total_registros_procesados}`);
-          // Recargar cuadro con el nuevo maestro activo
-          cargarCuadroUps();
-        } catch (err) {
-          alert('Error: ' + err.message);
-        } finally {
-          btnSubirMaestro.disabled = false;
-          btnSubirMaestro.innerHTML = '<i class="fa-solid fa-cloud-arrow-up text-amber-300"></i> <span>Cargar Maestro Personal</span>';
-          fileMaestroPersonal.value = '';
-        }
-      });
-    }
 
     // Carga inicial
     document.addEventListener('DOMContentLoaded', cargarCuadroUps);

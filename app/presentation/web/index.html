@@ -48,13 +48,13 @@
             <i class="fa-solid fa-chart-pie text-emerald-600"></i>
             <span>Monitor PPR1001</span>
           </span>
-          <a href="/calculos" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-2 shadow-xs" title="Ir al Cuadro de Atenciones por UPS">
+          <a href="/calculos" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-2 shadow-xs" title="Ir al Cuadro Consolidado de Atenciones y Egresos">
             <i class="fa-solid fa-table-list text-amber-300"></i>
-            <span>Atenciones por UPS</span>
+            <span>Atenciones &amp; Egresos</span>
           </a>
-          <a href="/egresos" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-2 shadow-xs" title="Ir al Cuadro de Egresos Hospitalarios">
-            <i class="fa-solid fa-bed-pulse text-sky-300"></i>
-            <span>Egresos Hospitalarios</span>
+          <a href="/cargas" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-2 shadow-xs" title="Ir al Centro de Carga de Archivos">
+            <i class="fa-solid fa-cloud-arrow-up text-sky-300"></i>
+            <span>Carga de Datos</span>
           </a>
         </div>
 
@@ -67,58 +67,33 @@
   <!-- ========================================================================= -->
   <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
 
-    <!-- Tarjeta Compartida de Carga de Trama HIS -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6 transition">
-
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+    <!-- Tarjeta de Consulta al Data Mart -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 md:p-5 transition">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i>
-            Cargar Trama HIS (.xlsx / .xls / .csv)
+            <i class="fa-solid fa-database text-emerald-600"></i>
+            Indicadores PPR 1001 en Data Mart
           </h2>
           <p class="text-xs text-slate-500">
-            Sube el archivo una sola vez. Se calcularán automáticamente los <strong>Indicadores PPR</strong> y el <strong>Desglose CIE-10</strong> en la Matriz Mensual.
+            Visualiza la <strong>Matriz Mensual</strong> y el <strong>Desglose CIE-10</strong> acumulados. Para subir nuevas tramas HIS, ingresa a <a href="/cargas" class="text-sky-600 font-semibold underline hover:text-sky-800">Carga de Datos</a>.
           </p>
         </div>
 
-        <!-- Badge de Estado Activo -->
-        <div id="persistedBadge" class="hidden text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl flex items-center gap-2">
-          <i class="fa-solid fa-database text-emerald-600"></i>
-          <div>
-            <span class="font-bold" id="persistedFileName">trama.xlsx</span>
-            <span class="text-slate-400 ml-1 text-[11px]" id="persistedTime"></span>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div id="persistedBadge" class="hidden text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl flex items-center gap-2">
+            <i class="fa-solid fa-database text-emerald-600"></i>
+            <div>
+              <span class="font-bold" id="persistedFileName">Data Mart</span>
+              <span class="text-slate-400 ml-1 text-[11px]" id="persistedTime"></span>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Dropzone -->
-      <div id="dropzone" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/40 transition-all rounded-xl p-6 text-center cursor-pointer flex flex-col items-center justify-center gap-2.5">
-        <input type="file" id="fileInput" accept=".xlsx, .xls, .csv" class="hidden" />
-        <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-full flex items-center justify-center text-xl shadow-sm">
-          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <button id="btnConsultarDatamart" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-medium rounded-xl shadow-xs transition text-xs flex items-center justify-center gap-2" title="Actualizar indicadores desde el Data Mart SQLite">
+            <i class="fa-solid fa-arrows-rotate text-emerald-300"></i>
+            <span>Actualizar Acumulado</span>
+          </button>
         </div>
-        <div>
-          <p class="font-medium text-slate-700 text-sm" id="fileLabel">Arrastra tu archivo Excel o CSV aquí o <span class="text-sky-600 underline font-semibold">haz clic para examinar</span></p>
-          <p class="text-xs text-slate-400 mt-0.5">Soporta formatos .xlsx, .xls y .csv (optimizado para +70,000 filas)</p>
-        </div>
-        <div id="fileInfo" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-lg border border-emerald-200 items-center gap-2">
-          <i class="fa-solid fa-check"></i> <span id="fileName">archivo.xlsx</span>
-        </div>
-      </div>
-
-      <!-- Botones de Acción -->
-      <div class="mt-4 flex flex-col sm:flex-row justify-end items-center gap-2.5">
-        <button id="btnConsultarDatamart" class="w-full sm:w-auto px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-medium rounded-xl shadow-xs transition text-xs flex items-center justify-center gap-2" title="Consultar los datos consolidados en el Data Mart SQLite sin volver a subir archivos">
-          <i class="fa-solid fa-database text-emerald-300"></i>
-          <span>Ver Acumulado en Base de Datos</span>
-        </button>
-        <button id="resetBtn" class="hidden px-4 py-2 text-xs text-slate-600 hover:text-rose-600 font-semibold transition flex items-center gap-1.5">
-          <i class="fa-solid fa-trash-can"></i> Limpiar / Nueva Carga
-        </button>
-        <button id="processBtn" disabled class="w-full sm:w-auto px-6 py-2.5 bg-sky-600 hover:bg-sky-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-medium rounded-xl shadow-sm transition text-xs flex items-center justify-center gap-2">
-          <i class="fa-solid fa-calculator"></i>
-          <span>Procesar Indicadores</span>
-        </button>
       </div>
 
       <!-- Alerta / Mensaje de Estado -->
@@ -245,6 +220,6 @@
   <!-- ========================================================================= -->
   <!-- JAVASCRIPT: LÓGICA DE CARGA Y MATRIZ MENSUAL                              -->
   <!-- ========================================================================= -->
-  <script src="/static/js/app.js?v=4.0"></script>
+  <script src="/static/js/app.js?v=5.0"></script>
 </body>
 </html>

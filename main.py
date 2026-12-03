@@ -63,7 +63,7 @@ app.include_router(api_v1_router, prefix="/api/v1")
 WEB_DIR = Path(__file__).parent / "app" / "presentation" / "web"
 UI_FILE_PATH = WEB_DIR / "index.html"
 CALCULOS_FILE_PATH = WEB_DIR / "calculos.html"
-EGRESOS_FILE_PATH = WEB_DIR / "egresos.html"
+CARGAS_FILE_PATH = WEB_DIR / "cargas.html"
 
 # Montar directorio estático para servir css/ y js/
 app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
@@ -80,18 +80,18 @@ def serve_ui():
 @app.get("/calculos", response_class=HTMLResponse, tags=["Frontend UI"])
 @app.get("/calcular-pp", response_class=HTMLResponse, tags=["Frontend UI"])
 def serve_calculos():
-    """Sirve la nueva interfaz del cuadro de cálculos PP y liquidación."""
+    """Sirve la nueva interfaz consolidada de Atenciones y Egresos Hospitalarios."""
     if CALCULOS_FILE_PATH.exists():
         return HTMLResponse(content=CALCULOS_FILE_PATH.read_text(encoding="utf-8"))
     return HTMLResponse(content="<h1>Módulo de Cálculos en construcción</h1>")
 
 
-@app.get("/egresos", response_class=HTMLResponse, tags=["Frontend UI"])
-def serve_egresos():
-    """Sirve la pestaña del cuadro consolidado de egresos hospitalarios."""
-    if EGRESOS_FILE_PATH.exists():
-        return HTMLResponse(content=EGRESOS_FILE_PATH.read_text(encoding="utf-8"))
-    return HTMLResponse(content="<h1>Módulo de Egresos en construcción</h1>")
+@app.get("/cargas", response_class=HTMLResponse, tags=["Frontend UI"])
+def serve_cargas():
+    """Sirve la pestaña centralizada para carga de archivos Excel/CSV (Readers)."""
+    if CARGAS_FILE_PATH.exists():
+        return HTMLResponse(content=CARGAS_FILE_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Módulo de Cargas en construcción</h1>")
 
 
 @app.get("/desglose-cie10", include_in_schema=False)
