@@ -18,6 +18,10 @@ class ConsultarCatalogoAOUseCase:
         self.datamart_repo = datamart_repo
         self.catalogo_service = catalogo_service
 
+    def guardar_catalogo(self, items_list: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """Inserta o actualiza códigos del catálogo maestro CIE-10 y CPMS."""
+        return self.datamart_repo.guardar_catalogo_items(items_list)
+
     def listar_catalogo(
         self,
         tipo_codigo: Optional[str] = None,

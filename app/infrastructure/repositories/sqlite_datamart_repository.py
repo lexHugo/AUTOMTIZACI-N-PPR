@@ -372,6 +372,60 @@ class SqliteDataMartRepository(DataMartRepositoryInterface):
             for a in archivos
         ]
 
+    def guardar_catalogo_items(
+        self,
+        items_list: List[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        """
+        Inserta o actualiza el catálogo maestro de códigos CIE-10 y CPMS.
+        Utiliza ON CONFLICT DO UPDATE sobre codigo_item para actualizar tipo y descripción.
+        """
+        if not items_list:
+            return {"total_recibidos": 0, "total_procesados": 0}
+
+        dedup: Dict[str, Dict[str, Any]] = {}
+        ahora = datetime.utcnow()
+        for item in items_list:
+            codigo = (item.get("codigo_item") or "").strip().upper()
+            descripcion = (item.get("descripcion") or "").strip()
+            tipo = (item.get("tipo_codigo") or "").strip().upper()
+            if not codigo or not descripcion:
+                continue
+            dedup[codigo] = {
+                "codigo_item": codigo,
+                "tipo_codigo": tipo or ("CPMS" if codigo.replace(".", "").isdigit() else "CIE10"),
+                "descripcion": descripcion[:500],
+                "fecha_actualizacion": ahora,
+            }
+
+        registros = list(dedup.values())
+        if not registros:
+            return {"total_recibidos": len(items_list), "total_procesados": 0}
+
+        BATCH_SIZE = 1000
+        total_procesados = 0
+
+        for i in range(0, len(registros), BATCH_SIZE):
+            batch = registros[i : i + BATCH_SIZE]
+            stmt = sqlite_insert(CatalogoItemModel).values(batch)
+            stmt = stmt.on_conflict_do_update(
+                index_elements=["codigo_item"],
+                set_={
+                    "tipo_codigo": stmt.excluded.tipo_codigo,
+                    "descripcion": stmt.excluded.descripcion,
+                    "fecha_actualizacion": stmt.excluded.fecha_actualizacion,
+                },
+            )
+            self.db.execute(stmt)
+            total_procesados += len(batch)
+
+        self.db.commit()
+        logger.info(f"Catálogo CIE-10/CPMS actualizado: {total_procesados} registros procesados.")
+        return {
+            "total_recibidos": len(items_list),
+            "total_procesados": total_procesados,
+        }
+
     def listar_catalogo_items(
         self,
         tipo_codigo: Optional[str] = None,

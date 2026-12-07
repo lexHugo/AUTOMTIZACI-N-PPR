@@ -43,7 +43,7 @@ class CatalogoItemsService:
         ],
         "3341401": [
             {"codigo": c, "criterio": "Dx: D o R • Edad < 5 años"}
-            for c in ["B680", "B681", "B689", "B779", "B780", "B79", "B80", "A071", "A06", "B829"]
+            for c in ["B680", "B681", "B689", "B779", "B780", "B79X", "B80X", "A071", "A06", "B829"]
         ],
         "3331101": [
             {"codigo": c, "criterio": "Dx: D o R • Edad < 5 años"}
