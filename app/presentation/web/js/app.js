@@ -381,6 +381,18 @@ const ACTIVIDADES_PPR = [
 // Variables de Estado en Memoria
 let datosCargados = null;
 
+function detectarGrupoActivo() {
+  const path = (window.location.pathname || '').toLowerCase();
+  if (path.startsWith('/inmunizaciones')) return 'inmunizaciones';
+  if (path.startsWith('/morbilidad')) return 'pediatria';
+  const params = new URLSearchParams(window.location.search);
+  const g = (params.get('grupo') || '').toLowerCase();
+  if (g === 'inmunizaciones' || g === 'pediatria') return g;
+  return null;
+}
+
+const grupoActivo = detectarGrupoActivo();
+
 // Elementos DOM
 const alertBox = document.getElementById('alertBox');
 
@@ -389,6 +401,89 @@ const resultsSection = document.getElementById('resultsSection');
 const persistedBadge = document.getElementById('persistedBadge');
 const persistedFileName = document.getElementById('persistedFileName');
 const persistedTime = document.getElementById('persistedTime');
+const hubCardsGrid = document.getElementById('hubCardsGrid');
+
+function configurarVistaModulo(grupo) {
+  if (!grupo) return;
+  const esInm = grupo === 'inmunizaciones';
+
+  const navInm = document.getElementById('navInmunizaciones');
+  const navMorb = document.getElementById('navMorbilidad');
+  const activeNav = esInm ? navInm : navMorb;
+  if (activeNav) {
+    activeNav.className = 'px-3 py-1.5 rounded-xl bg-white text-slate-800 font-bold text-xs shadow-sm flex items-center gap-1.5';
+  }
+
+  const headerTitle = document.getElementById('headerModuleTitle');
+  const headerSub = document.getElementById('headerModuleSubtitle');
+  const headerIcon = document.getElementById('headerModuleIcon');
+  const matrixCardTitle = document.getElementById('matrixCardTitle');
+  const matrixCardSubtitle = document.getElementById('matrixCardSubtitle');
+  const btnToggleAllCie10 = document.getElementById('btnToggleAllCie10');
+  const matrixCieBanner = document.getElementById('matrixCieBanner');
+
+  if (headerTitle) {
+    headerTitle.textContent = esInm
+      ? 'PPR 1001: Inmunizaciones & Vacunas'
+      : 'PPR 1001: Morbilidad Infantil & Pediatría';
+  }
+  if (headerSub) {
+    headerSub.textContent = esInm
+      ? 'Monitor de 9 Actividades Operativas de Inmunizaciones'
+      : 'Monitor de 16 Actividades Operativas & Desglose CIE-10';
+  }
+  if (headerIcon) {
+    headerIcon.className = esInm
+      ? 'fa-solid fa-syringe text-2xl'
+      : 'fa-solid fa-stethoscope text-2xl';
+  }
+  if (matrixCardTitle) {
+    matrixCardTitle.textContent = esInm
+      ? 'Matriz Comparativa Mensual • Inmunizaciones & Vacunas'
+      : 'Matriz Comparativa Mensual • Morbilidad Infantil & Pediatría';
+  }
+  if (matrixCardSubtitle) {
+    matrixCardSubtitle.textContent = esInm
+      ? 'Distribución mes a mes de las 9 Actividades Operativas de Inmunizaciones'
+      : 'Distribución mes a mes de las 16 Actividades Operativas de Pediatría';
+  }
+  if (esInm) {
+    if (btnToggleAllCie10) btnToggleAllCie10.classList.add('hidden');
+    if (matrixCieBanner) matrixCieBanner.classList.add('hidden');
+  }
+}
+
+function actualizarResumenHub(data) {
+  if (!hubCardsGrid || !data) return;
+  const sumGrupo = (g) =>
+    ACTIVIDADES_PPR
+      .filter(ao => ao.grupo === g)
+      .reduce((acc, ao) => acc + obtenerValorAO(data, ao.codigo, ao.grupo), 0);
+
+  const mesesCount = (data.meses || []).length;
+  const mesesLabel = mesesCount > 0 ? `${mesesCount} ${mesesCount === 1 ? 'mes' : 'meses'}` : 'Sin meses';
+
+  const kpiInm = document.getElementById('kpiInmunizacionesTotal');
+  const kpiInmMeses = document.getElementById('kpiInmunizacionesMeses');
+  const kpiPed = document.getElementById('kpiPediatriaTotal');
+  const kpiPedMeses = document.getElementById('kpiPediatriaMeses');
+
+  if (kpiInm) kpiInm.textContent = sumGrupo('inmunizaciones').toLocaleString('es-PE');
+  if (kpiInmMeses) kpiInmMeses.textContent = `(${mesesLabel})`;
+  if (kpiPed) kpiPed.textContent = sumGrupo('pediatria').toLocaleString('es-PE');
+  if (kpiPedMeses) kpiPedMeses.textContent = `(${mesesLabel})`;
+}
+
+function renderizarVistaActiva(data) {
+  if (hubCardsGrid) {
+    actualizarResumenHub(data);
+  }
+  if (document.getElementById('matrixTbody')) {
+    poblarMatrizMensual(data, grupoActivo);
+    if (resultsTopBar) resultsTopBar.classList.remove('hidden');
+    if (resultsSection) resultsSection.classList.remove('hidden');
+  }
+}
 
 // =========================================================================
 // 1. INICIALIZACIÓN (DATA MART DIRECTO - SIN LOCALSTORAGE)
@@ -396,6 +491,7 @@ const persistedTime = document.getElementById('persistedTime');
 async function iniciarApp() {
   // Limpiar cualquier residuo previo de LocalStorage o SessionStorage
   limpiarResiduosStorage();
+  configurarVistaModulo(grupoActivo);
 
   // Consultar automáticamente si ya existen datos acumulados en el Data Mart SQLite
   try {
@@ -408,9 +504,7 @@ async function iniciarApp() {
         if (persistedTime) persistedTime.textContent = `(Meses: ${data.meses.length})`;
         if (persistedBadge) persistedBadge.classList.remove('hidden');
 
-        poblarMatrizMensual(data);
-        resultsTopBar.classList.remove('hidden');
-        resultsSection.classList.remove('hidden');
+        renderizarVistaActiva(data);
       }
     }
   } catch (e) {
@@ -453,9 +547,7 @@ if (btnConsultarDatamart) {
       if (persistedFileName) persistedFileName.textContent = "Data Mart SQLite (Acumulado)";
       if (persistedTime) persistedTime.textContent = `(Sincronizado: ${new Date().toLocaleTimeString()})`;
       if (persistedBadge) persistedBadge.classList.remove('hidden');
-      poblarMatrizMensual(data);
-      resultsTopBar.classList.remove('hidden');
-      resultsSection.classList.remove('hidden');
+      renderizarVistaActiva(data);
       showAlert('¡Datos acumulados actualizados desde la base de datos Data Mart!', 'success');
     } catch (err) {
       showAlert(err.message, 'error');
@@ -500,7 +592,7 @@ function obtenerConteosCieAO(dataPeriodo, codigo) {
 
 let todosExpandidos = false;
 
-function poblarMatrizMensual(data) {
+function poblarMatrizMensual(data, grupoFiltro = null) {
   const matrixThead = document.getElementById('matrixThead');
   const matrixTbody = document.getElementById('matrixTbody');
   const monthsCountBadge = document.getElementById('matrixMonthsCountBadge');
@@ -594,11 +686,15 @@ function poblarMatrizMensual(data) {
   `;
   matrixThead.innerHTML = theadHtml;
 
-  // 2. Construir Filas de las 25 AOs agrupadas y sus CIE-10 hijos
+  // 2. Construir Filas de las AOs (filtradas por módulo si aplica) y sus CIE-10 hijos
   let tbodyHtml = '';
   let currentGroup = '';
 
-  ACTIVIDADES_PPR.forEach(ao => {
+  const actividadesVisibles = grupoFiltro
+    ? ACTIVIDADES_PPR.filter(ao => ao.grupo === grupoFiltro)
+    : ACTIVIDADES_PPR;
+
+  actividadesVisibles.forEach(ao => {
     // Si cambia de grupo, agregar fila separadora de categoría interactiva (colapsable)
     if (ao.grupo !== currentGroup) {
       currentGroup = ao.grupo;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PPR 1001 &bull; Monitor Integral de Indicadores &amp; Auditoría CIE-10</title>
+  <title>PPR 1001 &bull; Panel Principal de Módulos</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
@@ -14,7 +14,7 @@
 <body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col font-sans">
 
   <!-- ========================================================================= -->
-  <!-- HEADER & NAVEGACIÓN SUPERIOR TIPO DASHBOARD (SPA)                         -->
+  <!-- HEADER & NAVEGACIÓN SUPERIOR                                              -->
   <!-- ========================================================================= -->
   <header class="gradient-bg text-white shadow-md sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4">
@@ -31,28 +31,30 @@
                 <h1 class="text-xl font-bold tracking-tight">PPR 1001: Salud Infantil &amp; Pediatría</h1>
                 <span class="bg-emerald-400/30 text-emerald-100 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300/30">HIS MINSA</span>
               </div>
-              <p class="text-sky-100 text-xs hidden sm:block">Monitor de Actividades Operativas (AO) &amp; Auditoría de Códigos CIE-10</p>
+              <p class="text-sky-100 text-xs hidden sm:block">Panel Principal &bull; Acceso por Módulos</p>
             </div>
-          </div>
-
-          <!-- Badge de Motor Calamine -->
-          <div class="flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full border border-white/20 text-xs backdrop-blur-sm">
-            <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
-            <span class="text-[11px] font-medium hidden sm:inline">Motor Rust (Calamine)</span>
           </div>
         </div>
 
         <!-- Navegación entre Módulos -->
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="px-3.5 py-1.5 rounded-xl bg-white text-slate-800 font-bold text-xs shadow-sm flex items-center gap-2">
-            <i class="fa-solid fa-chart-pie text-emerald-600"></i>
-            <span>Monitor PPR1001</span>
+          <span class="px-3 py-1.5 rounded-xl bg-white text-slate-800 font-bold text-xs shadow-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-house text-emerald-600"></i>
+            <span>Inicio</span>
           </span>
-          <a href="/calculos" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-2 shadow-xs" title="Ir al Cuadro Consolidado de Atenciones y Egresos">
+          <a href="/inmunizaciones" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-1.5 shadow-xs">
+            <i class="fa-solid fa-syringe text-sky-300"></i>
+            <span>Inmunizaciones</span>
+          </a>
+          <a href="/morbilidad" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-1.5 shadow-xs">
+            <i class="fa-solid fa-stethoscope text-emerald-300"></i>
+            <span>Morbilidad</span>
+          </a>
+          <a href="/calculos" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-1.5 shadow-xs">
             <i class="fa-solid fa-table-list text-amber-300"></i>
             <span>Atenciones &amp; Egresos</span>
           </a>
-          <a href="/cargas" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-2 shadow-xs" title="Ir al Centro de Carga de Archivos">
+          <a href="/cargas" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-1.5 shadow-xs">
             <i class="fa-solid fa-cloud-arrow-up text-sky-300"></i>
             <span>Carga de Datos</span>
           </a>
@@ -63,20 +65,20 @@
   </header>
 
   <!-- ========================================================================= -->
-  <!-- MAIN CONTENT CONTAINER                                                    -->
+  <!-- MAIN CONTENT: PORTAL DE CARDS                                             -->
   <!-- ========================================================================= -->
-  <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
+  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full space-y-6">
 
-    <!-- Tarjeta de Consulta al Data Mart -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 md:p-5 transition">
+    <!-- Barra Superior de Estado Data Mart -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 md:p-5">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-database text-emerald-600"></i>
-            Indicadores PPR 1001 en Data Mart
+            <i class="fa-solid fa-grid-2 text-emerald-600"></i>
+            Módulos del Programa Presupuestal PPR 1001
           </h2>
           <p class="text-xs text-slate-500">
-            Visualiza la <strong>Matriz Mensual</strong> y el <strong>Desglose CIE-10</strong> acumulados. Para subir nuevas tramas HIS, ingresa a <a href="/cargas" class="text-sky-600 font-semibold underline hover:text-sky-800">Carga de Datos</a>.
+            Selecciona el módulo que deseas consultar. Los indicadores se leen directamente desde el Data Mart SQLite.
           </p>
         </div>
 
@@ -89,126 +91,146 @@
             </div>
           </div>
 
-          <button id="btnConsultarDatamart" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-medium rounded-xl shadow-xs transition text-xs flex items-center justify-center gap-2" title="Actualizar indicadores desde el Data Mart SQLite">
+          <button id="btnConsultarDatamart" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-medium rounded-xl shadow-xs transition text-xs flex items-center justify-center gap-2" title="Actualizar resumen desde el Data Mart SQLite">
             <i class="fa-solid fa-arrows-rotate text-emerald-300"></i>
-            <span>Actualizar Acumulado</span>
+            <span>Actualizar Resumen</span>
           </button>
         </div>
       </div>
 
-      <!-- Alerta / Mensaje de Estado -->
       <div id="alertBox" class="hidden mt-3 p-3.5 rounded-xl text-xs border flex items-start gap-2.5"></div>
     </div>
 
+    <!-- Grid de Cards de Navegación -->
+    <div id="hubCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-    <!-- ========================================================================= -->
-    <!-- RESULTADOS: MATRIZ COMPARATIVA MES A MES (REPORTE CONSOLIDADO)            -->
-    <!-- ========================================================================= -->
-    <div id="viewIndicadores" class="space-y-6">
-
-      <!-- Barra Superior de Resultados -->
-      <div id="resultsTopBar" class="hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <div>
-          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-table-cells text-emerald-600"></i>
-            Resultados de Actividades Operativas (AO)
-          </h2>
-          <p class="text-xs text-slate-500">Total de atenciones que cumplen con el criterio técnico según norma MINSA</p>
-        </div>
-        <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold flex items-center gap-1.5">
-          <i class="fa-solid fa-table-cells text-emerald-600"></i>
-          <span>Matriz Mensual</span>
-        </span>
-      </div>
-
-      <!-- Contenedor Principal de la Matriz Mensual -->
-      <div id="resultsSection" class="hidden">
-        <div id="matrixViewContainer" class="space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-
-            <!-- Cabecera de la Matriz -->
-            <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-lg font-bold shadow-xs">
-                  <i class="fa-solid fa-table-cells"></i>
-                </div>
-                <div>
-                  <h3 class="text-sm sm:text-base font-bold text-slate-900">Matriz Comparativa Mensual &bull; Evolución PPR 1001</h3>
-                  <p class="text-xs text-slate-500">Distribución de atenciones y casos mes a mes de las 25 Actividades Operativas</p>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-2.5 w-full md:w-auto">
-                <div class="relative w-full md:w-64">
-                  <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                  <input type="text" id="matrixSearchInput" placeholder="Buscar actividad en la matriz..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-white">
-                </div>
-                <button type="button" id="btnToggleAllCie10" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition shrink-0 shadow-xs" title="Expandir o colapsar todos los códigos CIE-10">
-                  <i class="fa-solid fa-arrows-up-down text-emerald-600"></i>
-                  <span id="toggleAllCie10Text">Expandir CIE-10</span>
-                </button>
-
-                <span id="matrixMonthsCountBadge" class="text-xs font-semibold px-2.5 py-1.5 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-200 shrink-0">
-                  0 Meses
-                </span>
-              </div>
+      <!-- Card 1: Inmunizaciones -->
+      <a href="/inmunizaciones" class="group bg-white rounded-2xl border border-slate-200 hover:border-sky-400 shadow-sm hover:shadow-md p-6 transition flex flex-col justify-between gap-5">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+              <i class="fa-solid fa-syringe"></i>
             </div>
-
-            <!-- Banner Informativo de Desglose CIE-10 -->
-            <div class="bg-emerald-50/70 border-b border-emerald-100 px-4 py-2 flex items-center justify-between text-xs text-emerald-900">
-              <div class="flex items-center gap-2">
-                <i class="fa-solid fa-circle-info text-emerald-600"></i>
-                <span>Haz clic en <strong>(▶)</strong> en cualquiera de las 16 actividades de Pediatría para ver el desglose de diagnósticos CIE-10 por mes.</span>
-              </div>
-              <div class="text-[11px] text-emerald-700 font-medium hidden sm:block">
-                Sumatoria total y diagnóstico individual por mes
-              </div>
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                9 Actividades Operativas
+              </span>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-sky-700 transition">
+                Inmunizaciones &amp; Vacunas
+              </h3>
+              <p class="text-xs text-slate-500 mt-1">
+                Matriz mensual de vacunas (SPR, DPT, BCG, HVB, Influenza, Antiamarílica, Neumococo), ESAVI y seguimiento de alto riesgo.
+              </p>
             </div>
-
-            <!-- Alerta de Meses Faltantes / Brecha en Matriz (Alternativa B) -->
-            <div id="matrixGapAlert" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <i class="fa-solid fa-triangle-exclamation text-amber-600 text-sm"></i>
-                <span><strong>Aviso de Continuidad:</strong> Se detectaron meses sin datos cargados: <strong id="matrixGapMonthsList" class="text-amber-800"></strong>. La matriz incluye estas columnas en <strong>0 / pendiente (-)</strong> para mantener la secuencia cronológica.</span>
-              </div>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 font-bold text-[10px] uppercase tracking-wider shrink-0">Meses Pendientes</span>
-            </div>
-
-            <!-- Tabla de la Matriz Mensual -->
-            <div class="overflow-x-auto max-h-[72vh]">
-              <table class="w-full text-left text-xs border-collapse">
-                <thead class="bg-slate-100 text-slate-700 uppercase tracking-wider font-semibold border-b border-slate-200 sticky top-0 z-20 shadow-xs" id="matrixThead">
-                  <!-- Columnas dinámicas -->
-                </thead>
-                <tbody id="matrixTbody" class="divide-y divide-slate-100 bg-white">
-                  <!-- Filas dinámicas -->
-                </tbody>
-              </table>
-            </div>
-
-            <!-- Footer Informativo de la Matriz -->
-            <div class="p-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
-              <div class="flex items-center gap-2">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                <span>Las celdas con atenciones (&ge; 1) se resaltan en verde para identificar atenciones efectivas en cada mes.</span>
-              </div>
-              <div class="text-slate-400">
-                Programa Presupuestal PPR 1001 &bull; Matriz Mensual &amp; CIE-10
-              </div>
-            </div>
-
           </div>
         </div>
-      </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+          <div class="flex items-center gap-3 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+              Acumulado: <strong id="kpiInmunizacionesTotal" class="text-sky-700 font-mono">--</strong>
+            </span>
+            <span id="kpiInmunizacionesMeses" class="text-[11px] text-slate-400"></span>
+          </div>
+          <span class="text-xs font-bold text-sky-600 group-hover:translate-x-1 transition flex items-center gap-1.5">
+            <span>Abrir módulo</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </span>
+        </div>
+      </a>
+
+      <!-- Card 2: Morbilidad Infantil & Pediatría -->
+      <a href="/morbilidad" class="group bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 shadow-sm hover:shadow-md p-6 transition flex flex-col justify-between gap-5">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+              <i class="fa-solid fa-stethoscope"></i>
+            </div>
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                16 Actividades Operativas
+              </span>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition">
+                Morbilidad Infantil &amp; Pediatría
+              </h3>
+              <p class="text-xs text-slate-500 mt-1">
+                Matriz mensual de morbilidad pediátrica y neonatal con desglose expandible de códigos CIE-10 por actividad.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+          <div class="flex items-center gap-3 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+              Acumulado: <strong id="kpiPediatriaTotal" class="text-emerald-700 font-mono">--</strong>
+            </span>
+            <span id="kpiPediatriaMeses" class="text-[11px] text-slate-400"></span>
+          </div>
+          <span class="text-xs font-bold text-emerald-600 group-hover:translate-x-1 transition flex items-center gap-1.5">
+            <span>Abrir módulo</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </span>
+        </div>
+      </a>
+
+      <!-- Card 3: Atenciones & Egresos -->
+      <a href="/calculos" class="group bg-white rounded-2xl border border-slate-200 hover:border-amber-400 shadow-sm hover:shadow-md p-6 transition flex flex-col justify-between gap-5">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+            <i class="fa-solid fa-table-list"></i>
+          </div>
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+              Consulta Consolidada
+            </span>
+            <h3 class="text-lg font-bold text-slate-900 group-hover:text-amber-700 transition">
+              Atenciones &amp; Egresos Hospitalarios
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              Cuadro consolidado mensual por servicio/UPS diferenciando atenciones ambulatorias y egresos hospitalarios.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end pt-4 border-t border-slate-100">
+          <span class="text-xs font-bold text-amber-600 group-hover:translate-x-1 transition flex items-center gap-1.5">
+            <span>Ir al cuadro</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </span>
+        </div>
+      </a>
+
+      <!-- Card 4: Carga de Datos -->
+      <a href="/cargas" class="group bg-white rounded-2xl border border-slate-200 hover:border-slate-400 shadow-sm hover:shadow-md p-6 transition flex flex-col justify-between gap-5">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+              Administración de Archivos
+            </span>
+            <h3 class="text-lg font-bold text-slate-900 group-hover:text-slate-700 transition">
+              Centro de Carga de Datos
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              Importación de archivos Excel/CSV (Trama HIS MINSA, Maestro de Personal, Egresos) e historial de auditoría.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end pt-4 border-t border-slate-100">
+          <span class="text-xs font-bold text-slate-700 group-hover:translate-x-1 transition flex items-center gap-1.5">
+            <span>Ir a cargas</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </span>
+        </div>
+      </a>
 
     </div>
 
   </main>
-
-  <!-- Botón Flotante "Volver Arriba" -->
-  <button id="btnScrollTop" class="hidden fixed bottom-6 right-6 w-11 h-11 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg transition flex items-center justify-center text-sm z-40" title="Volver al inicio">
-    <i class="fa-solid fa-arrow-up"></i>
-  </button>
 
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
@@ -218,8 +240,8 @@
   </footer>
 
   <!-- ========================================================================= -->
-  <!-- JAVASCRIPT: LÓGICA DE CARGA Y MATRIZ MENSUAL                              -->
+  <!-- JAVASCRIPT: RESUMEN KPI DEL PORTAL                                        -->
   <!-- ========================================================================= -->
-  <script src="/static/js/app.js?v=5.0"></script>
+  <script src="/static/js/app.js?v=6.0"></script>
 </body>
 </html>
