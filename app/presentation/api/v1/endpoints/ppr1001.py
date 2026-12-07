@@ -2,9 +2,11 @@ from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
 from app.application.use_cases.procesar_ppr1001_use_case import ProcesarPPR1001UseCase
+from app.application.use_cases.consultar_catalogo_ao_use_case import ConsultarCatalogoAOUseCase
 from app.presentation.api.dependencies import (
     get_procesar_ppr1001_use_case,
     get_datamart_repository,
+    get_consultar_catalogo_ao_use_case,
 )
 from app.domain.repositories.datamart_repository import DataMartRepositoryInterface
 from app.presentation.schemas.indicadores_schema import (
@@ -226,6 +228,40 @@ def listar_personal_datamart(
     repo: DataMartRepositoryInterface = Depends(get_datamart_repository),
 ):
     return repo.listar_personal(cod_profesion=cod_profesion)
+
+
+@router.get(
+    "/datamart/catalogo-items",
+    response_model=List[Dict[str, Any]],
+    status_code=status.HTTP_200_OK,
+    summary="Consultar códigos CIE-10 y CPMS del catálogo",
+)
+def listar_catalogo_items(
+    tipo_codigo: Optional[str] = None,
+    buscar: Optional[str] = None,
+    codigos: Optional[str] = None,
+    limit: int = 100,
+    use_case: ConsultarCatalogoAOUseCase = Depends(get_consultar_catalogo_ao_use_case),
+):
+    return use_case.listar_catalogo(
+        tipo_codigo=tipo_codigo,
+        buscar=buscar,
+        codigos=codigos,
+        limit=limit,
+    )
+
+
+@router.get(
+    "/datamart/actividad/{codigo_ao}/catalogo",
+    response_model=Dict[str, Any],
+    status_code=status.HTTP_200_OK,
+    summary="Consultar códigos CPMS/CIE-10 y descripciones de una Actividad Operativa",
+)
+def obtener_catalogo_por_ao(
+    codigo_ao: str,
+    use_case: ConsultarCatalogoAOUseCase = Depends(get_consultar_catalogo_ao_use_case),
+):
+    return use_case.obtener_detalle_cpms_ao(codigo_ao=codigo_ao)
 
 
 @router.get(

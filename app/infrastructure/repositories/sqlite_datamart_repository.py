@@ -11,6 +11,7 @@ from app.infrastructure.models.datamart_models import (
     PersonalSaludModel,
     CitaHISModel,
     ItemDiagnosticoModel,
+    CatalogoItemModel,
 )
 
 logger = logging.getLogger(__name__)
@@ -369,6 +370,45 @@ class SqliteDataMartRepository(DataMartRepositoryInterface):
                 "estado": a.estado,
             }
             for a in archivos
+        ]
+
+    def listar_catalogo_items(
+        self,
+        tipo_codigo: Optional[str] = None,
+        buscar: Optional[str] = None,
+        codigos: Optional[List[str]] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        """
+        Retorna los ítems del catálogo CIE-10 / CPMS ordenados por código.
+        """
+        query = self.db.query(CatalogoItemModel)
+        if codigos:
+            codigos_norm = sorted({c.strip().upper() for c in codigos if c and c.strip()})
+            if codigos_norm:
+                query = query.filter(CatalogoItemModel.codigo_item.in_(codigos_norm))
+        if tipo_codigo:
+            query = query.filter(CatalogoItemModel.tipo_codigo == tipo_codigo.strip().upper())
+        if buscar:
+            patron = f"%{buscar.strip()}%"
+            query = query.filter(
+                (CatalogoItemModel.codigo_item.ilike(patron))
+                | (CatalogoItemModel.descripcion.ilike(patron))
+            )
+        rows = query.order_by(CatalogoItemModel.codigo_item.asc()).limit(max(1, min(limit, 1000))).all()
+        return [
+            {
+                "id": r.id,
+                "codigo_item": r.codigo_item,
+                "tipo_codigo": r.tipo_codigo,
+                "descripcion": r.descripcion,
+                "fecha_actualizacion": (
+                    r.fecha_actualizacion.strftime("%Y-%m-%d %H:%M:%S")
+                    if r.fecha_actualizacion
+                    else None
+                ),
+            }
+            for r in rows
         ]
 
     def reiniciar_datamart(self) -> bool:

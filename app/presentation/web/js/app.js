@@ -127,8 +127,8 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3325401",
     titulo: "VACUNACIÓN BCG EN RECIEN NACIDOS",
-    criterio: "CPT 90708 (Dosis RN < 28 días)",
-    tipo: "CPT",
+    criterio: "",
+    tipo: "CPMS",
     grupo: "inmunizaciones",
     grupoTitulo: "Inmunizaciones & Vacunas (ppr1001_vacunas.py)",
     icon: "fa-syringe",
@@ -137,8 +137,8 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3325402",
     titulo: "VACUNACIÓN HEPATITIS B PEDIÁTRICA (HVB)",
-    criterio: "CPT 90744 (Dosis RN en 12-24 horas)",
-    tipo: "CPT",
+    criterio: "",
+    tipo: "CPMS",
     grupo: "inmunizaciones",
     grupoTitulo: "Inmunizaciones & Vacunas (ppr1001_vacunas.py)",
     icon: "fa-syringe",
@@ -147,8 +147,8 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3325403",
     titulo: "VACUNACIÓN PENTAVALENTE (1ra, 2da, 3ra Dosis)",
-    criterio: "CPT 90723, 90720 (Lab 1, 2, 3 a 2m, 4m, 6m)",
-    tipo: "CPT",
+    criterio: "",
+    tipo: "CPMS",
     grupo: "inmunizaciones",
     grupoTitulo: "Inmunizaciones & Vacunas (ppr1001_vacunas.py)",
     icon: "fa-syringe",
@@ -157,8 +157,8 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3325404",
     titulo: "(BCG + HvB)",
-    criterio: "90585 (BCG) y CPT 90744 (HvB)",
-    tipo: "CPT",
+    criterio: "",
+    tipo: "CPMS",
     grupo: "inmunizaciones",
     grupoTitulo: "Inmunizaciones & Vacunas (ppr1001_vacunas.py)",
     icon: "fa-syringe",
@@ -167,8 +167,8 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3325405",
     titulo: "INFLUENZA PEDIATRICA",
-    criterio: "CPT 90681 (2 meses y 4 meses)",
-    tipo: "CPT",
+    criterio: "",
+    tipo: "CPMS",
     grupo: "inmunizaciones",
     grupoTitulo: "Inmunizaciones & Vacunas (ppr1001_vacunas.py)",
     icon: "fa-syringe",
@@ -177,8 +177,8 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3325406",
     titulo: "INFLUENZA",
-    criterio: "CPT 90669 (2m, 4m y refuerzo al año)",
-    tipo: "CPT",
+    criterio: "",
+    tipo: "CPMS",
     grupo: "inmunizaciones",
     grupoTitulo: "Inmunizaciones & Vacunas (ppr1001_vacunas.py)",
     icon: "fa-syringe",
@@ -187,8 +187,8 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3325407",
     titulo: "VACUNACION NINO DE MADRE CON VIH (NEUMOCOCO 3)",
-    criterio: "CPT 90707 (1ra Dosis 12m, 2da Dosis 18m)",
-    tipo: "CPT",
+    criterio: "",
+    tipo: "CPMS",
     grupo: "inmunizaciones",
     grupoTitulo: "Inmunizaciones & Vacunas (ppr1001_vacunas.py)",
     icon: "fa-syringe",
@@ -197,8 +197,8 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3325408",
     titulo: "ATENCION DE EVENTOS ADVERSOS A VACUNAS",
-    criterio: "CPT 90701 (18 meses y 4 años)",
-    tipo: "CPT",
+    criterio: "",
+    tipo: "CIE10",
     grupo: "inmunizaciones",
     grupoTitulo: "Inmunizaciones & Vacunas (ppr1001_vacunas.py)",
     icon: "fa-syringe",
@@ -207,8 +207,8 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3325508",
     titulo: "Vacunación Influenza Pediátrica",
-    criterio: "SEGUIMIENTO DEL NINO Y NINA DE ALTO RIESGO",
-    tipo: "CPT",
+    criterio: "",
+    tipo: "CIE10",
     grupo: "inmunizaciones",
     grupoTitulo: "Inmunizaciones & Vacunas (ppr1001_vacunas.py)",
     icon: "fa-syringe",
@@ -219,7 +219,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331501",
     titulo: "Anemia por Deficiencia de Hierro",
-    criterio: "CIE: D509, D649 (< 5 Años)",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -229,7 +229,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3341401",
     titulo: "Parasitosis Intestinal en < 5 Años",
-    criterio: "CIE: B680, B681, B80, A071...",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -239,7 +239,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331101",
     titulo: "IRA No Complicada (Resfrío / Rinofaringitis)",
-    criterio: "CIE: J00X, J040, J042, J209...",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -249,7 +249,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331102",
     titulo: "FAPA (Faringitis y Amigdalitis Aguda)",
-    criterio: "CIE: J020, J029, J030, J038, J039",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -259,7 +259,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331103",
     titulo: "Otitis Media Aguda (OMA)",
-    criterio: "CIE: H650, H651, H660, H669",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -269,7 +269,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331104",
     titulo: "Sinusitis Aguda",
-    criterio: "CIE: J010, J011, J012, J013, J014, J019",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -279,7 +279,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331105",
     titulo: "Neumonía No Complicada",
-    criterio: "CIE: J129, J159, J181",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -289,7 +289,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "nuemonia",
     titulo: "Neumonía Complicada",
-    criterio: "CIE: A369, J13X, J14X, J150...",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -299,7 +299,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331301",
     titulo: "Neumonía Muy Grave en < 2 meses",
-    criterio: "CIE: J050, J180, J156, J851, J90X...",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -309,7 +309,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331305",
     titulo: "Neumonía Muy Grave (2m a 4 años)",
-    criterio: "CIE: J050, J180, J156, J851, J90X...",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -319,7 +319,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331502",
     titulo: "SOBA / Asma Bronquial",
-    criterio: "CIE: J210, J440, J450, J459, J46X...",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -329,7 +329,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331201",
     titulo: "EDA No Complicada (Acuosa Simple)",
-    criterio: "CIE: A009, A020, A049, A084, A090...",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -339,7 +339,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331203",
     titulo: "EDA Disentérica",
-    criterio: "CIE: A030, A039, A042, A045, A060...",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -349,7 +349,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331204",
     titulo: "EDA Persistente (> 14 días)",
-    criterio: "CIE: A09X",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -359,7 +359,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331401",
     titulo: "EDA con Algún Grado de Deshidratación",
-    criterio: "CIE: E86X, A090, A084...",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -369,7 +369,7 @@ const ACTIVIDADES_PPR = [
   {
     codigo: "3331305_shock",
     titulo: "EDA con Deshidratación Severa y Shock",
-    criterio: "CIE: R571, E872, K560...",
+    criterio: "",
     tipo: "CIE-10",
     grupo: "pediatria",
     grupoTitulo: "Pediatría & Morbilidad Infantil (ppr1001_pediatria.py)",
@@ -402,6 +402,142 @@ const persistedBadge = document.getElementById('persistedBadge');
 const persistedFileName = document.getElementById('persistedFileName');
 const persistedTime = document.getElementById('persistedTime');
 const hubCardsGrid = document.getElementById('hubCardsGrid');
+const aoDetalleContainer = document.getElementById('aoDetalleContainer');
+
+function detectarCodigoActividad() {
+  const match = (window.location.pathname || '').match(/^\/actividad\/([^/?#]+)/i);
+  return match ? decodeURIComponent(match[1]).trim() : null;
+}
+
+async function cargarDetalleCatalogoAO(ao) {
+  const tbody = document.getElementById('aoCatalogoTbody');
+  if (!tbody) return;
+
+  try {
+    const res = await fetch(`/api/v1/ppr1001/datamart/actividad/${encodeURIComponent(ao.codigo)}/catalogo`);
+    if (!res.ok) throw new Error('No se pudo consultar el catálogo de la AO.');
+    const payload = await res.json();
+    const items = payload.items || [];
+
+    if (items.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="4" class="p-6 text-center text-slate-400">Esta actividad no tiene códigos CPMS/CIE-10 configurados.</td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = items.map(item => {
+      const esCpms = item.tipo_codigo === 'CPMS';
+      return `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4 font-mono font-bold text-slate-800">${item.codigo_item}</td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${esCpms ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
+              ${item.tipo_codigo}
+            </span>
+          </td>
+          <td class="py-3 px-4 ${item.encontrado_en_catalogo ? 'text-slate-800 font-medium' : 'text-slate-400 italic'}">${item.descripcion}</td>
+          <td class="py-3 px-4 text-slate-600 text-[11px]">${item.criterio || '-'}</td>
+        </tr>
+      `;
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4" class="p-6 text-center text-rose-500">Error al consultar el catálogo: ${err.message}</td>
+      </tr>
+    `;
+  }
+}
+
+function renderizarDetalleAO(data) {
+  if (!aoDetalleContainer) return;
+  const codigo = detectarCodigoActividad();
+  const ao = ACTIVIDADES_PPR.find(a => a.codigo.toLowerCase() === (codigo || '').toLowerCase());
+
+  if (!ao) {
+    showAlert(`No se encontró la Actividad Operativa "${codigo || ''}".`, 'error');
+    return;
+  }
+
+  const esInm = ao.grupo === 'inmunizaciones';
+  const navInm = document.getElementById('navInmunizaciones');
+  const navMorb = document.getElementById('navMorbilidad');
+  const activeNavCls = 'px-3 py-1.5 rounded-xl bg-white text-slate-800 font-bold text-xs shadow-sm flex items-center gap-1.5';
+  const inactiveNavCls = 'px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-1.5 shadow-xs';
+  if (navInm && navMorb) {
+    navInm.className = esInm ? activeNavCls : inactiveNavCls;
+    navMorb.className = esInm ? inactiveNavCls : activeNavCls;
+  }
+
+  const btnVolver = document.getElementById('btnVolverModulo');
+  if (btnVolver) {
+    btnVolver.href = esInm ? '/inmunizaciones' : '/morbilidad';
+    btnVolver.querySelector('span').textContent = esInm ? 'Volver a Inmunizaciones' : 'Volver a Morbilidad';
+  }
+
+  const aoBadge = document.getElementById('aoBadgeCodigo');
+  aoBadge.textContent = `AO ${ao.codigo.toUpperCase()}`;
+  aoBadge.className = esInm
+    ? 'font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 border border-sky-200'
+    : 'font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200';
+  document.getElementById('aoGrupoBadge').textContent = esInm ? 'Inmunizaciones & Vacunas' : 'Morbilidad Infantil & Pediatría';
+  document.getElementById('aoTitulo').textContent = ao.titulo;
+  const aoCriterioEl = document.getElementById('aoCriterio');
+  if (aoCriterioEl) {
+    if (ao.criterio) {
+      aoCriterioEl.textContent = ao.criterio;
+      aoCriterioEl.classList.remove('hidden');
+    } else {
+      aoCriterioEl.textContent = '';
+      aoCriterioEl.classList.add('hidden');
+    }
+  }
+
+  const totalVal = data ? obtenerValorAO(data, ao.codigo, ao.grupo) : 0;
+  document.getElementById('aoTotalAcumulado').textContent = totalVal.toLocaleString('es-PE');
+
+  const thead = document.getElementById('aoMonthlyThead');
+  const tbody = document.getElementById('aoMonthlyTbody');
+  const meses = (data && data.meses) || [];
+  const mensual = (data && data.mensual) || {};
+  const mesesFaltantes = new Set((data && data.meses_faltantes) || []);
+
+  if (meses.length === 0) {
+    thead.innerHTML = `<tr><th class="py-3 px-4">Actividad</th><th class="py-3 px-4 text-center">Total</th></tr>`;
+    tbody.innerHTML = `<tr><td colspan="2" class="p-6 text-center text-slate-400">No hay datos mensuales cargados en el Data Mart.</td></tr>`;
+  } else {
+    thead.innerHTML = `
+      <tr>
+        <th class="py-3 px-4 min-w-[220px]">Actividad Operativa</th>
+        ${meses.map(m => `
+          <th class="py-3 px-3 text-center ${mesesFaltantes.has(m) ? 'bg-amber-50 text-amber-900' : ''}">
+            ${formatearNombreMes(m)}
+          </th>
+        `).join('')}
+        <th class="py-3 px-4 text-center bg-emerald-100/70 text-emerald-950 font-extrabold">Total</th>
+      </tr>
+    `;
+
+    tbody.innerHTML = `
+      <tr>
+        <td class="py-3.5 px-4 font-semibold text-slate-800">AO ${ao.codigo.toUpperCase()} &bull; ${ao.titulo}</td>
+        ${meses.map(m => {
+          if (mesesFaltantes.has(m)) {
+            return `<td class="py-3.5 px-3 text-center font-mono text-amber-700 bg-amber-50/50">-</td>`;
+          }
+          const val = obtenerValorAO(mensual[m] || {}, ao.codigo, ao.grupo);
+          return `<td class="py-3.5 px-3 text-center font-mono font-bold ${val > 0 ? 'text-emerald-700 bg-emerald-50/50' : 'text-slate-400'}">${val.toLocaleString('es-PE')}</td>`;
+        }).join('')}
+        <td class="py-3.5 px-4 text-center font-mono font-extrabold text-emerald-900 bg-emerald-50">${totalVal.toLocaleString('es-PE')}</td>
+      </tr>
+    `;
+  }
+
+  cargarDetalleCatalogoAO(ao);
+}
 
 function configurarVistaModulo(grupo) {
   if (!grupo) return;
@@ -478,6 +614,9 @@ function renderizarVistaActiva(data) {
   if (hubCardsGrid) {
     actualizarResumenHub(data);
   }
+  if (aoDetalleContainer) {
+    renderizarDetalleAO(data);
+  }
   if (document.getElementById('matrixTbody')) {
     poblarMatrizMensual(data, grupoActivo);
     if (resultsTopBar) resultsTopBar.classList.remove('hidden');
@@ -505,10 +644,15 @@ async function iniciarApp() {
         if (persistedBadge) persistedBadge.classList.remove('hidden');
 
         renderizarVistaActiva(data);
+        return;
       }
     }
   } catch (e) {
     console.log("Data Mart sin datos previos o esperando carga inicial:", e);
+  }
+
+  if (aoDetalleContainer) {
+    renderizarDetalleAO({ meses: [], mensual: {} });
   }
 }
 
@@ -740,13 +884,31 @@ function poblarMatrizMensual(data, grupoFiltro = null) {
                 <i class="fa-solid ${ao.grupo === 'inmunizaciones' ? 'fa-syringe text-sky-400' : 'fa-circle-dot'} text-[10px]"></i>
               </span>
             `}
-            <span class="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded shrink-0 ${ao.grupo === 'inmunizaciones' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800'}">
-              AO ${ao.codigo.toUpperCase()}
-            </span>
-            <div class="min-w-0 flex-1">
-              <span class="font-semibold text-slate-800 block truncate text-xs" title="${ao.titulo}">${ao.titulo}</span>
-              <span class="text-[10px] text-slate-400 block truncate">${ao.criterio}</span>
-            </div>
+            ${ao.grupo === 'inmunizaciones' ? `
+              <a href="/actividad/${ao.codigo}" class="group/link flex items-center gap-2 min-w-0 flex-1 hover:text-sky-700 transition" title="Ver detalle mensual y descripción CPMS">
+                <span class="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded shrink-0 bg-sky-100 text-sky-800 group-hover/link:bg-sky-200 transition">
+                  AO ${ao.codigo.toUpperCase()}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <span class="font-semibold text-slate-800 group-hover/link:text-sky-700 block truncate text-xs" title="${ao.titulo}">${ao.titulo}</span>
+                </div>
+                <span class="text-[10px] font-semibold text-sky-600 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded shrink-0 group-hover/link:bg-sky-100 transition">
+                  Ver CPMS &rarr;
+                </span>
+              </a>
+            ` : `
+              <a href="/actividad/${ao.codigo}" class="group/link flex items-center gap-2 min-w-0 flex-1 hover:text-emerald-700 transition" title="Ver detalle mensual y descripción CIE-10">
+                <span class="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded shrink-0 bg-emerald-100 text-emerald-800 group-hover/link:bg-emerald-200 transition">
+                  AO ${ao.codigo.toUpperCase()}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <span class="font-semibold text-slate-800 group-hover/link:text-emerald-700 block truncate text-xs" title="${ao.titulo}">${ao.titulo}</span>
+                </div>
+                <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded shrink-0 group-hover/link:bg-emerald-100 transition">
+                  Ver CIE-10 &rarr;
+                </span>
+              </a>
+            `}
             ${tieneCie ? `
               <span class="text-[10px] text-slate-500 bg-slate-100 font-medium px-1.5 py-0.5 rounded border border-slate-200 shrink-0">
                 ${codigosCieKeys.length} CIE-10

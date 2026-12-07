@@ -195,3 +195,20 @@ class EgresoHospitalarioModel(Base):
             f"<EgresoHospitalario(cuenta='{self.cuenta_atencion}', "
             f"egreso='{self.fecha_egreso}', servicio_egreso_id={self.id_servicio_egreso})>"
         )
+
+
+class CatalogoItemModel(Base):
+    """
+    Tabla Catálogo Maestro de Códigos CIE-10 y CPMS.
+    Almacena las descripciones oficiales para cruzarlas con items_diagnostico sin FK estricta.
+    """
+    __tablename__ = "catalogo_items"
+
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
+    codigo_item = Column(String(50), unique=True, index=True, nullable=False)
+    tipo_codigo = Column(String(20), index=True, nullable=False)  # "CIE10" o "CPMS"
+    descripcion = Column(String(500), nullable=False)
+    fecha_actualizacion = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    def __repr__(self):
+        return f"<CatalogoItem(codigo='{self.codigo_item}', tipo='{self.tipo_codigo}')>"
