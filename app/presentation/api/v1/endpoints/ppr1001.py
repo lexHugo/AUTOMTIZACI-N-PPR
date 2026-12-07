@@ -15,6 +15,58 @@ from app.presentation.schemas.indicadores_schema import (
 router = APIRouter(prefix="/ppr1001", tags=["PPR1001 - Indicadores Pediátricos"])
 
 
+def _leer_dataframe_tabular(filename: str, file_bytes: bytes, contexto: str):
+    """Lee un archivo Excel (.xlsx, .xls) o CSV con autodetección de encoding y delimitador."""
+    import io
+    import pandas as pd
+
+    try:
+        if filename.lower().endswith(".csv"):
+            encoding_detectado = "latin-1"
+            delimitador_detectado = ","
+
+            for enc in ["utf-8-sig", "utf-8", "latin-1", "cp1252", "iso-8859-1"]:
+                try:
+                    head = file_bytes[:16384].decode(enc)
+                    encoding_detectado = enc
+                    first_line = head.splitlines()[0] if head.splitlines() else ""
+                    counts = {
+                        ";": first_line.count(";"),
+                        ",": first_line.count(","),
+                        "|": first_line.count("|"),
+                        "\t": first_line.count("\t"),
+                    }
+                    best_sep = max(counts, key=counts.get)
+                    if counts[best_sep] > 0:
+                        delimitador_detectado = best_sep
+                    break
+                except UnicodeDecodeError:
+                    continue
+
+            return pd.read_csv(
+                io.BytesIO(file_bytes),
+                dtype=str,
+                encoding=encoding_detectado,
+                sep=delimitador_detectado,
+            )
+        try:
+            return pd.read_excel(io.BytesIO(file_bytes), dtype=str, engine="calamine")
+        except Exception:
+            return pd.read_excel(io.BytesIO(file_bytes), dtype=str, engine="openpyxl")
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Error al leer el archivo de {contexto}: {str(exc)}",
+        )
+
+
+def _buscar_columna(col_dict: Dict[str, Any], posibles: List[str]) -> Optional[str]:
+    for p in posibles:
+        if p in col_dict:
+            return col_dict[p]
+    return None
+
+
 @router.post(
     "/procesar",
     response_model=IndicadoresResponse,
@@ -96,7 +148,6 @@ async def cargar_maestro_personal(
     file: UploadFile = File(..., description="Archivo Excel (.xlsx, .xls) o CSV con el catálogo maestro de personal"),
     repo: DataMartRepositoryInterface = Depends(get_datamart_repository),
 ):
-    import io
     import pandas as pd
 
     if not file.filename or not file.filename.lower().endswith((".xlsx", ".xls", ".csv")):
@@ -112,66 +163,21 @@ async def cargar_maestro_personal(
             detail="El archivo proporcionado está vacío.",
         )
 
-    try:
-        if file.filename.lower().endswith(".csv"):
-            # Auto-detección de codificación (soporte para 'Ñ' y tildes en latin-1/cp1252) y separador
-            encoding_detectado = "latin-1"
-            delimitador_detectado = ","
-
-            for enc in ["utf-8-sig", "utf-8", "latin-1", "cp1252", "iso-8859-1"]:
-                try:
-                    head = file_bytes[:16384].decode(enc)
-                    encoding_detectado = enc
-                    first_line = head.splitlines()[0] if head.splitlines() else ""
-                    counts = {
-                        ";": first_line.count(";"),
-                        ",": first_line.count(","),
-                        "|": first_line.count("|"),
-                        "\t": first_line.count("\t"),
-                    }
-                    best_sep = max(counts, key=counts.get)
-                    if counts[best_sep] > 0:
-                        delimitador_detectado = best_sep
-                    break
-                except UnicodeDecodeError:
-                    continue
-
-            df = pd.read_csv(
-                io.BytesIO(file_bytes),
-                dtype=str,
-                encoding=encoding_detectado,
-                sep=delimitador_detectado,
-            )
-        else:
-            try:
-                df = pd.read_excel(io.BytesIO(file_bytes), dtype=str, engine="calamine")
-            except Exception:
-                df = pd.read_excel(io.BytesIO(file_bytes), dtype=str, engine="openpyxl")
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Error al leer el archivo de personal: {str(exc)}",
-        )
+    df = _leer_dataframe_tabular(file.filename, file_bytes, "personal")
 
     # Normalizar nombres de columnas para detección flexible
     col_dict = {str(c).strip().lower(): c for c in df.columns}
 
-    def buscar_columna(posibles: List[str]) -> Optional[str]:
-        for p in posibles:
-            if p in col_dict:
-                return col_dict[p]
-        return None
-
-    col_id = buscar_columna(["id_personal", "idpersonal", "id", "personal", "id_personal_declarado"])
-    col_prof = buscar_columna([
+    col_id = _buscar_columna(col_dict, ["id_personal", "idpersonal", "id", "personal", "id_personal_declarado"])
+    col_prof = _buscar_columna(col_dict, [
         "cod_profesion", "codprofesion", "id_profesion", "profesion_cod",
         "profesion", "cod_prof", "codigo_profesion", "idprofesion"
     ])
-    col_nom = buscar_columna([
+    col_nom = _buscar_columna(col_dict, [
         "nombres", "nombre", "personal", "nombres_apellidos", "apellidos_nombres",
         "personal_salud", "doctor", "enfermera", "descripcion_personal"
     ])
-    col_dni = buscar_columna([
+    col_dni = _buscar_columna(col_dict, [
         "dni", "nro_doc", "documento", "numero_documento", "num_doc", "nro_documento"
     ])
 
@@ -226,6 +232,95 @@ def listar_personal_datamart(
     repo: DataMartRepositoryInterface = Depends(get_datamart_repository),
 ):
     return repo.listar_personal(cod_profesion=cod_profesion)
+
+
+@router.post(
+    "/datamart/catalogo-items/cargar",
+    status_code=status.HTTP_200_OK,
+    summary="Cargar archivo Excel o CSV del Catálogo Maestro CIE-10 y CPMS",
+    description="Recibe un archivo .xlsx, .xls o .csv con las columnas codigo_item, descripcion y opcionalmente tipo_codigo (CIE10 o CPMS).",
+)
+async def cargar_catalogo_items(
+    file: UploadFile = File(..., description="Archivo Excel (.xlsx, .xls) o CSV con códigos CIE-10 / CPMS y descripciones"),
+    repo: DataMartRepositoryInterface = Depends(get_datamart_repository),
+):
+    import pandas as pd
+
+    if not file.filename or not file.filename.lower().endswith((".xlsx", ".xls", ".csv")):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Formato de archivo inválido. Por favor sube un archivo con extensión .xlsx, .xls o .csv",
+        )
+
+    file_bytes = await file.read()
+    if not file_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El archivo proporcionado está vacío.",
+        )
+
+    df = _leer_dataframe_tabular(file.filename, file_bytes, "catálogo CIE-10/CPMS")
+    col_dict = {str(c).strip().lower(): c for c in df.columns}
+
+    col_codigo = _buscar_columna(col_dict, [
+        "codigo_item", "codigoitem", "codigo", "cod_item", "item", "cie10", "cpms", "cpt", "cod"
+    ])
+    col_desc = _buscar_columna(col_dict, [
+        "descripcion", "descripcion_item", "nombre", "detalle", "desc", "glosa"
+    ])
+    col_tipo = _buscar_columna(col_dict, [
+        "tipo_codigo", "tipocodigo", "tipo", "tipo_item", "catalogo"
+    ])
+
+    if not col_codigo or not col_desc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"El archivo debe contener obligatoriamente las columnas 'codigo_item' y 'descripcion'. Columnas detectadas: {list(df.columns)}",
+        )
+
+    registros = []
+    for _, row in df.iterrows():
+        codigo_val = str(row[col_codigo]).strip().upper() if pd.notna(row[col_codigo]) else ""
+        desc_val = str(row[col_desc]).strip() if pd.notna(row[col_desc]) else ""
+        if not codigo_val or codigo_val == "NAN" or not desc_val or desc_val.lower() == "nan":
+            continue
+
+        tipo_val = (
+            str(row[col_tipo]).strip().upper()
+            if (col_tipo and pd.notna(row[col_tipo]))
+            else ""
+        )
+        if not tipo_val or tipo_val == "NAN":
+            tipo_val = "CPMS" if codigo_val.replace(".", "").isdigit() else "CIE10"
+
+        registros.append({
+            "codigo_item": codigo_val,
+            "tipo_codigo": tipo_val,
+            "descripcion": desc_val,
+        })
+
+    resultado = repo.guardar_catalogo_items(registros)
+    return {
+        "mensaje": "Catálogo CIE-10 / CPMS cargado exitosamente en el Data Mart.",
+        "nombre_archivo": file.filename,
+        "total_filas_archivo": len(df),
+        "total_registros_procesados": resultado.get("total_procesados", 0),
+    }
+
+
+@router.get(
+    "/datamart/catalogo-items",
+    response_model=List[Dict[str, Any]],
+    status_code=status.HTTP_200_OK,
+    summary="Consultar códigos CIE-10 y CPMS del catálogo",
+)
+def listar_catalogo_items(
+    tipo_codigo: Optional[str] = None,
+    buscar: Optional[str] = None,
+    limit: int = 100,
+    repo: DataMartRepositoryInterface = Depends(get_datamart_repository),
+):
+    return repo.listar_catalogo_items(tipo_codigo=tipo_codigo, buscar=buscar, limit=limit)
 
 
 @router.get(
