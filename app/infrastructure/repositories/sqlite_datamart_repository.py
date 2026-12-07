@@ -460,6 +460,99 @@ class SqliteDataMartRepository(DataMartRepositoryInterface):
             for a in archivos
         ]
 
+    def guardar_catalogo_items(
+        self,
+        items_list: List[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        """
+        Inserta o actualiza el catálogo maestro de códigos CIE-10 y CPMS.
+        Utiliza ON CONFLICT DO UPDATE sobre codigo_item para actualizar tipo y descripción.
+        """
+        if not items_list:
+            return {"total_recibidos": 0, "total_procesados": 0}
+
+        dedup: Dict[str, Dict[str, Any]] = {}
+        ahora = datetime.utcnow()
+        for item in items_list:
+            codigo = (item.get("codigo_item") or "").strip().upper()
+            descripcion = (item.get("descripcion") or "").strip()
+            tipo = (item.get("tipo_codigo") or "").strip().upper()
+            if not codigo or not descripcion:
+                continue
+            dedup[codigo] = {
+                "codigo_item": codigo,
+                "tipo_codigo": tipo or ("CPMS" if codigo.replace(".", "").isdigit() else "CIE10"),
+                "descripcion": descripcion[:500],
+                "fecha_actualizacion": ahora,
+            }
+
+        registros = list(dedup.values())
+        if not registros:
+            return {"total_recibidos": len(items_list), "total_procesados": 0}
+
+        BATCH_SIZE = 1000
+        total_procesados = 0
+
+        for i in range(0, len(registros), BATCH_SIZE):
+            batch = registros[i : i + BATCH_SIZE]
+            stmt = sqlite_insert(CatalogoItemModel).values(batch)
+            stmt = stmt.on_conflict_do_update(
+                index_elements=["codigo_item"],
+                set_={
+                    "tipo_codigo": stmt.excluded.tipo_codigo,
+                    "descripcion": stmt.excluded.descripcion,
+                    "fecha_actualizacion": stmt.excluded.fecha_actualizacion,
+                },
+            )
+            self.db.execute(stmt)
+            total_procesados += len(batch)
+
+        self.db.commit()
+        logger.info(f"Catálogo CIE-10/CPMS actualizado: {total_procesados} registros procesados.")
+        return {
+            "total_recibidos": len(items_list),
+            "total_procesados": total_procesados,
+        }
+
+    def listar_catalogo_items(
+        self,
+        tipo_codigo: Optional[str] = None,
+        buscar: Optional[str] = None,
+        codigos: Optional[List[str]] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        """
+        Retorna los ítems del catálogo CIE-10 / CPMS ordenados por código.
+        """
+        query = self.db.query(CatalogoItemModel)
+        if codigos:
+            codigos_norm = sorted({c.strip().upper() for c in codigos if c and c.strip()})
+            if codigos_norm:
+                query = query.filter(CatalogoItemModel.codigo_item.in_(codigos_norm))
+        if tipo_codigo:
+            query = query.filter(CatalogoItemModel.tipo_codigo == tipo_codigo.strip().upper())
+        if buscar:
+            patron = f"%{buscar.strip()}%"
+            query = query.filter(
+                (CatalogoItemModel.codigo_item.ilike(patron))
+                | (CatalogoItemModel.descripcion.ilike(patron))
+            )
+        rows = query.order_by(CatalogoItemModel.codigo_item.asc()).limit(max(1, min(limit, 1000))).all()
+        return [
+            {
+                "id": r.id,
+                "codigo_item": r.codigo_item,
+                "tipo_codigo": r.tipo_codigo,
+                "descripcion": r.descripcion,
+                "fecha_actualizacion": (
+                    r.fecha_actualizacion.strftime("%Y-%m-%d %H:%M:%S")
+                    if r.fecha_actualizacion
+                    else None
+                ),
+            }
+            for r in rows
+        ]
+
     def reiniciar_datamart(self) -> bool:
         """
         Elimina todas las filas de items, citas, personal y archivos cargados.

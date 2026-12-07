@@ -62,6 +62,8 @@ app.include_router(api_v1_router, prefix="/api/v1")
 # -------------------------------------------------------------
 WEB_DIR = Path(__file__).parent / "app" / "presentation" / "web"
 UI_FILE_PATH = WEB_DIR / "index.html"
+INDICADORES_FILE_PATH = WEB_DIR / "indicadores.html"
+AO_DETALLE_FILE_PATH = WEB_DIR / "ao_detalle.html"
 CALCULOS_FILE_PATH = WEB_DIR / "calculos.html"
 CARGAS_FILE_PATH = WEB_DIR / "cargas.html"
 
@@ -71,10 +73,34 @@ app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
 
 @app.get("/", response_class=HTMLResponse, tags=["Frontend UI"])
 def serve_ui():
-    """Sirve la interfaz web unificada de indicadores y auditoría CIE-10."""
+    """Sirve el portal principal con tarjetas de acceso a cada módulo."""
     if UI_FILE_PATH.exists():
         return HTMLResponse(content=UI_FILE_PATH.read_text(encoding="utf-8"))
     return HTMLResponse(content="<h1>UI en construcción</h1>")
+
+
+@app.get("/inmunizaciones", response_class=HTMLResponse, tags=["Frontend UI"])
+def serve_inmunizaciones():
+    """Sirve la matriz mensual dedicada de Inmunizaciones & Vacunas (9 AOs)."""
+    if INDICADORES_FILE_PATH.exists():
+        return HTMLResponse(content=INDICADORES_FILE_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Módulo de Inmunizaciones en construcción</h1>")
+
+
+@app.get("/morbilidad", response_class=HTMLResponse, tags=["Frontend UI"])
+def serve_morbilidad():
+    """Sirve la matriz mensual dedicada de Morbilidad Infantil & Pediatría (16 AOs)."""
+    if INDICADORES_FILE_PATH.exists():
+        return HTMLResponse(content=INDICADORES_FILE_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Módulo de Morbilidad en construcción</h1>")
+
+
+@app.get("/actividad/{codigo}", response_class=HTMLResponse, tags=["Frontend UI"])
+def serve_actividad_detalle(codigo: str):
+    """Sirve la vista dedicada de una Actividad Operativa con sus datos mensuales y descripciones CPMS/CIE-10."""
+    if AO_DETALLE_FILE_PATH.exists():
+        return HTMLResponse(content=AO_DETALLE_FILE_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Detalle de Actividad en construcción</h1>")
 
 
 @app.get("/calculos", response_class=HTMLResponse, tags=["Frontend UI"])

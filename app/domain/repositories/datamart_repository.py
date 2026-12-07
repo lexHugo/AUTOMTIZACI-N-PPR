@@ -85,10 +85,11 @@ class DataMartRepositoryInterface(ABC):
         self,
         tipo_codigo: Optional[str] = None,
         buscar: Optional[str] = None,
+        codigos: Optional[List[str]] = None,
         limit: int = 100,
     ) -> List[Dict[str, Any]]:
         """
-        Retorna los ítems del catálogo CIE-10 / CPMS, con filtros opcionales por tipo y texto.
+        Retorna los ítems del catálogo CIE-10 / CPMS, con filtros opcionales por tipo, texto o lista de códigos.
         """
         raise NotImplementedError
 
