@@ -25,7 +25,7 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
         # 3331501 - Anemia
         "D509", "D649",
         # 3341401 - Parasitosis intestinal
-        "B680", "B681", "B689", "B779", "B780", "B79", "B80", "A071", "A06", "B829",
+        "B680", "B681", "B689", "B779", "B780", "B79X", "B80X", "A071", "A06", "B829",
         # 3331101 - IRA no complicada
         "J00X", "J040", "J041", "J042", "J060", "J068", "J069", "J209",
         # 3331102 - FAPA
@@ -142,7 +142,7 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3341401(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {"B680", "B681", "B689", "B779", "B780", "B79", "B80", "A071", "A06", "B829"}
+        cie_validos: Set[str] = {"B680", "B681", "B689", "B779", "B780", "B79X", "B80X", "A071", "A06", "B829"}
         return self._procesar_conteo_cie(
             datos=datos,
             cie_validos=cie_validos,

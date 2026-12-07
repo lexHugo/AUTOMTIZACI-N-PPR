@@ -48,15 +48,24 @@ class AcumuladoCacheService:
 
     def _get_db_signature(self) -> str:
         """
-        Obtiene una firma liviana del estado actual de la base de datos.
-        Para SQLite lee mtime_ns y tamaño del archivo .db (y -wal si existe) en < 0.1 ms.
+        Obtiene una firma liviana del estado actual de la base de datos y los servicios de cálculo.
+        Para SQLite lee mtime_ns y tamaño del archivo .db (y -wal si existe) + servicios de fórmulas en < 0.2 ms.
         """
-        if settings.DB_TYPE.lower() != "sqlite":
-            return f"non-sqlite:{self.CACHE_VERSION}"
+        services_dir = Path(__file__).resolve().parent
+        formula_files = (
+            services_dir / "ppr1001_vacunas.py",
+            services_dir / "ppr1001_pediatria.py",
+        )
 
-        db_path = Path(settings.SQLITE_DB_PATH).resolve()
-        parts = [self.CACHE_VERSION]
-        for candidate in (db_path, Path(f"{db_path}-wal")):
+        if settings.DB_TYPE.lower() != "sqlite":
+            candidates = formula_files
+            parts = ["non-sqlite", self.CACHE_VERSION]
+        else:
+            db_path = Path(settings.SQLITE_DB_PATH).resolve()
+            candidates = (db_path, Path(f"{db_path}-wal"), *formula_files)
+            parts = [self.CACHE_VERSION]
+
+        for candidate in candidates:
             try:
                 st = candidate.stat()
                 parts.append(f"{candidate.name}:{st.st_mtime_ns}:{st.st_size}")
