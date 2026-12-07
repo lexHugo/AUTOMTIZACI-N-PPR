@@ -4,6 +4,7 @@ from app.infrastructure.models.datamart_models import (
     PersonalSaludModel,
     CitaHISModel,
     ItemDiagnosticoModel,
+    CatalogoItemModel,
 )
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "PersonalSaludModel",
     "CitaHISModel",
     "ItemDiagnosticoModel",
+    "CatalogoItemModel",
 ]

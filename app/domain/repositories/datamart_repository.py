@@ -71,6 +71,29 @@ class DataMartRepositoryInterface(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    def guardar_catalogo_items(
+        self,
+        items_list: List[Dict[str, Any]]
+    ) -> Dict[str, Any]:
+        """
+        Inserta o actualiza el catálogo maestro de códigos CIE-10 y CPMS.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
+    def listar_catalogo_items(
+        self,
+        tipo_codigo: Optional[str] = None,
+        buscar: Optional[str] = None,
+        codigos: Optional[List[str]] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        """
+        Retorna los ítems del catálogo CIE-10 / CPMS, con filtros opcionales por tipo, texto o lista de códigos.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
     def obtener_resumen_atenciones_ups(
         self,
         target_ups: List[str],
