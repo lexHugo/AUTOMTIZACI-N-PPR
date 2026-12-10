@@ -42,7 +42,7 @@ def login(
         key=COOKIE_NAME,
         value=resultado["access_token"],
         httponly=True,
-        secure=not settings.API_DEBUG,
+        secure=settings.COOKIE_SECURE,
         samesite="lax",
         max_age=settings.JWT_EXPIRE_MINUTES * 60,
         path="/",

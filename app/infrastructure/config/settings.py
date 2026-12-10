@@ -27,6 +27,7 @@ try:
 
         JWT_SECRET_KEY: str = secrets.token_urlsafe(32)
         JWT_EXPIRE_MINUTES: int = 480
+        COOKIE_SECURE: bool = False
         DEFAULT_ADMIN_PASSWORD: Optional[str] = None
         DEFAULT_CONSULTA_PASSWORD: Optional[str] = None
 
@@ -73,6 +74,7 @@ except ImportError:
 
         JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY") or secrets.token_urlsafe(32)
         JWT_EXPIRE_MINUTES: int = int(os.getenv("JWT_EXPIRE_MINUTES", "480"))
+        COOKIE_SECURE: bool = os.getenv("COOKIE_SECURE", "False").lower() in ("true", "1")
         DEFAULT_ADMIN_PASSWORD: Optional[str] = os.getenv("DEFAULT_ADMIN_PASSWORD") or None
         DEFAULT_CONSULTA_PASSWORD: Optional[str] = os.getenv("DEFAULT_CONSULTA_PASSWORD") or None
 
