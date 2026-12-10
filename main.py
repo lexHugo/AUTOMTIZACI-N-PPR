@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, status
+from fastapi import Depends, FastAPI, Request, status
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
@@ -11,15 +11,24 @@ from app.domain.exceptions.domain_exceptions import (
 )
 from app.infrastructure.config.settings import settings
 from app.presentation.api.v1.router import api_v1_router
+from app.presentation.api.auth_dependencies import require_html_permiso
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Ciclo de vida de la aplicación. Inicializa el Data Mart en SQLite."""
+    """Ciclo de vida de la aplicación. Inicializa el Data Mart en SQLite y usuarios iniciales."""
     try:
-        from app.infrastructure.database.session import init_db
+        from app.infrastructure.database.session import SessionLocal, init_db
+        from app.infrastructure.repositories.sqlite_usuario_repository import SqliteUsuarioRepository
+        from app.infrastructure.services.auth_service import AuthService
+
         init_db()
-        print(">> [App] Data Mart SQLite PPR1001 inicializado correctamente.")
+        db = SessionLocal()
+        try:
+            AuthService.asegurar_usuarios_iniciales(SqliteUsuarioRepository(db))
+        finally:
+            db.close()
+        print(">> [App] Data Mart SQLite PPR1001 y usuarios iniciales listos.")
     except Exception as exc:
         print(f">> [App - Advertencia] No se pudo inicializar la base de datos: {exc}")
     yield
@@ -66,38 +75,55 @@ INDICADORES_FILE_PATH = WEB_DIR / "indicadores.html"
 AO_DETALLE_FILE_PATH = WEB_DIR / "ao_detalle.html"
 CALCULOS_FILE_PATH = WEB_DIR / "calculos.html"
 CARGAS_FILE_PATH = WEB_DIR / "cargas.html"
+LOGIN_FILE_PATH = WEB_DIR / "login.html"
 
 # Montar directorio estático para servir css/ y js/
 app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
 
 
+@app.get("/login", response_class=HTMLResponse, tags=["Frontend UI"])
+def serve_login():
+    """Sirve la pantalla de inicio de sesión."""
+    if LOGIN_FILE_PATH.exists():
+        return HTMLResponse(content=LOGIN_FILE_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Login en construcción</h1>")
+
+
 @app.get("/", response_class=HTMLResponse, tags=["Frontend UI"])
-def serve_ui():
+def serve_ui(acceso=Depends(require_html_permiso("R"))):
     """Sirve el portal principal con tarjetas de acceso a cada módulo."""
+    if acceso is not None:
+        return acceso
     if UI_FILE_PATH.exists():
         return HTMLResponse(content=UI_FILE_PATH.read_text(encoding="utf-8"))
     return HTMLResponse(content="<h1>UI en construcción</h1>")
 
 
 @app.get("/inmunizaciones", response_class=HTMLResponse, tags=["Frontend UI"])
-def serve_inmunizaciones():
+def serve_inmunizaciones(acceso=Depends(require_html_permiso("R"))):
     """Sirve la matriz mensual dedicada de Inmunizaciones & Vacunas (9 AOs)."""
+    if acceso is not None:
+        return acceso
     if INDICADORES_FILE_PATH.exists():
         return HTMLResponse(content=INDICADORES_FILE_PATH.read_text(encoding="utf-8"))
     return HTMLResponse(content="<h1>Módulo de Inmunizaciones en construcción</h1>")
 
 
 @app.get("/morbilidad", response_class=HTMLResponse, tags=["Frontend UI"])
-def serve_morbilidad():
+def serve_morbilidad(acceso=Depends(require_html_permiso("R"))):
     """Sirve la matriz mensual dedicada de Morbilidad Infantil & Pediatría (16 AOs)."""
+    if acceso is not None:
+        return acceso
     if INDICADORES_FILE_PATH.exists():
         return HTMLResponse(content=INDICADORES_FILE_PATH.read_text(encoding="utf-8"))
     return HTMLResponse(content="<h1>Módulo de Morbilidad en construcción</h1>")
 
 
 @app.get("/actividad/{codigo}", response_class=HTMLResponse, tags=["Frontend UI"])
-def serve_actividad_detalle(codigo: str):
-    """Sirve la vista dedicada de una Actividad Operativa con sus datos mensuales y descripciones CPMS/CIE-10."""
+def serve_actividad_detalle(codigo: str, acceso=Depends(require_html_permiso("R"))):
+    """Sirve la vista dedicada de una Actividad Operativa con sus datos mensuales y descripciones CIE-10."""
+    if acceso is not None:
+        return acceso
     if AO_DETALLE_FILE_PATH.exists():
         return HTMLResponse(content=AO_DETALLE_FILE_PATH.read_text(encoding="utf-8"))
     return HTMLResponse(content="<h1>Detalle de Actividad en construcción</h1>")
@@ -105,16 +131,20 @@ def serve_actividad_detalle(codigo: str):
 
 @app.get("/calculos", response_class=HTMLResponse, tags=["Frontend UI"])
 @app.get("/calcular-pp", response_class=HTMLResponse, tags=["Frontend UI"])
-def serve_calculos():
+def serve_calculos(acceso=Depends(require_html_permiso("R"))):
     """Sirve la nueva interfaz consolidada de Atenciones y Egresos Hospitalarios."""
+    if acceso is not None:
+        return acceso
     if CALCULOS_FILE_PATH.exists():
         return HTMLResponse(content=CALCULOS_FILE_PATH.read_text(encoding="utf-8"))
     return HTMLResponse(content="<h1>Módulo de Cálculos en construcción</h1>")
 
 
 @app.get("/cargas", response_class=HTMLResponse, tags=["Frontend UI"])
-def serve_cargas():
-    """Sirve la pestaña centralizada para carga de archivos Excel/CSV (Readers)."""
+def serve_cargas(acceso=Depends(require_html_permiso("C"))):
+    """Sirve la pestaña centralizada para carga de archivos Excel/CSV (solo rol con permiso C)."""
+    if acceso is not None:
+        return acceso
     if CARGAS_FILE_PATH.exists():
         return HTMLResponse(content=CARGAS_FILE_PATH.read_text(encoding="utf-8"))
     return HTMLResponse(content="<h1>Módulo de Cargas en construcción</h1>")

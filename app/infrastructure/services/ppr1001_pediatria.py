@@ -20,42 +20,54 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     #ups: str = "303712"
     #ups: Set[str] = {"301204", "301202", "303712", "303305","303604","303701","303702","303703","303704","303705","303706","303707","303708","303709","303710","303711","304002","304103"}
 
-    # Unión de todos los códigos CIE-10 evaluados por las 16 Actividades Operativas de Pediatría
+    # Única fuente de verdad: códigos CIE-10 por cada Actividad Operativa de Pediatría
+    CIE_POR_AO: Dict[str, List[str]] = {
+        "3331501": ["D509", "D649"],
+        "3341401": ["B680", "B681", "B689", "B779", "B780", "B79X", "B80X", "A071", "A06", "B829"],
+        "3331101": ["J00X", "J040", "J041", "J042", "J060", "J068", "J069", "J209"],
+        "3331102": ["J020", "J029", "J030", "J038", "J039"],
+        "3331103": ["H650", "H651", "H660", "H669"],
+        "3331104": ["J010", "J011", "J012", "J013", "J014", "J019"],
+        "3331105": ["J129", "J159", "J181"],
+        "neumonia": [
+            "A369", "A370", "A371", "A378", "A379", "J120", "J121", "J122",
+            "J123", "J128", "J13X", "J14X", "J150", "J151", "J152", "J153",
+            "J154", "J157", "J158", "J160", "J168",
+        ],
+        "3331301": [
+            "J050", "J051", "J851", "J860", "J869", "J90X", "J939", "J100",
+            "J110", "J155", "J156", "J180", "J181", "J182", "J188",
+        ],
+        "3331305": [
+            "J050", "J051", "J851", "J860", "J869", "J90X", "J939", "J100",
+            "J110", "J155", "J156", "J180", "J181", "J182", "J188",
+        ],
+        "3331502": [
+            "J210", "J211", "J218", "J219", "J440", "J441", "J448", "J449",
+            "J450", "J451", "J459", "J46X",
+        ],
+        "3331201": [
+            "A009", "A010", "A011", "A012", "A013", "A014", "A020", "A040",
+            "A041", "A049", "A059", "A070", "A072", "A08", "A082", "A083",
+            "A084", "A090", "A099",
+        ],
+        "3331203": ["A030", "A039", "A042", "A043", "A045", "A060"],
+        "3331204": ["A09X"],
+        "3331401": [
+            "A009", "A010", "A011", "A012", "A013", "A014", "A020", "A040",
+            "A041", "A049", "A059", "A070", "A072", "A08", "A082", "A083",
+            "A084", "A090", "A099", "E86X",
+        ],
+        "3331305_shock": [
+            "A009", "A010", "A011", "A012", "A013", "A014", "A020", "A040",
+            "A041", "A049", "A059", "A070", "A072", "A08", "A082", "A083",
+            "A084", "A090", "A099", "E86X", "R571", "E872", "K560",
+        ],
+    }
+
+    # Unión automática de todos los códigos CIE-10 evaluados por las 16 AOs de Pediatría
     CODIGOS_RELEVANTES: Set[str] = {
-        # 3331501 - Anemia
-        "D509", "D649",
-        # 3341401 - Parasitosis intestinal
-        "B680", "B681", "B689", "B779", "B780", "B79X", "B80X", "A071", "A06", "B829",
-        # 3331101 - IRA no complicada
-        "J00X", "J040", "J041", "J042", "J060", "J068", "J069", "J209",
-        # 3331102 - FAPA
-        "J020", "J029", "J030", "J038", "J039",
-        # 3331103 - OMA
-        "H650", "H651", "H660", "H669",
-        # 3331104 - Sinusitis aguda
-        "J010", "J011", "J012", "J013", "J014", "J019",
-        # 3331105 - Neumonía sin complicaciones
-        "J129", "J159", "J181",
-        # Neumonía - IRA con complicaciones
-        "A369", "A370", "A371", "A378", "A379", "J120", "J121", "J122",
-        "J123", "J128", "J13X", "J14X", "J150", "J151", "J152", "J153",
-        "J154", "J157", "J158", "J160", "J168",
-        # 3331301 / 3331305 - Neumonía muy grave
-        "J050", "J051", "J851", "J860", "J869", "J90X", "J939", "J100",
-        "J110", "J155", "J156", "J180", "J182", "J188",
-        # 3331502 - SOBA / ASMA
-        "J210", "J211", "J218", "J219", "J440", "J441", "J448", "J449",
-        "J450", "J451", "J459", "J46X",
-        # 3331201 - EDA no complicada
-        "A009", "A010", "A011", "A012", "A013", "A014", "A020", "A040",
-        "A041", "A049", "A059", "A070", "A072", "A08", "A082", "A083",
-        "A084", "A090", "A099",
-        # 3331203 - EDA disentérica
-        "A030", "A039", "A042", "A043", "A045", "A060",
-        # 3331204 - EDA persistente
-        "A09X",
-        # 3331401 / 3331305_shock - EDA con deshidratación y shock
-        "E86X", "R571", "E872", "K560",
+        codigo for codigos in CIE_POR_AO.values() for codigo in codigos
     }
 
     def __init__(self):
@@ -128,10 +140,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331501(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {"D509", "D649"}
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331501"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331501",
         )
@@ -142,10 +153,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3341401(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {"B680", "B681", "B689", "B779", "B780", "B79X", "B80X", "A071", "A06", "B829"}
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3341401"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3341401",
         )
@@ -156,10 +166,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331101(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {"J00X", "J040", "J041", "J042", "J060", "J068", "J069", "J209"}
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331101"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331101",
         )
@@ -170,10 +179,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331102(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {"J020", "J029", "J030", "J038", "J039"}
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331102"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331102",
         )
@@ -184,10 +192,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331103(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {"H650", "H651", "H660", "H669"}
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331103"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331103",
         )
@@ -198,10 +205,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331104(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {"J010", "J011", "J012", "J013", "J014", "J019"}
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331104"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331104",
         )
@@ -212,10 +218,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331105(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {"J129", "J159", "J181"}
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331105"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331105",
         )
@@ -226,14 +231,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_neumonia(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {
-            "A369", "A370", "A371", "A378", "A379", "J120", "J121", "J122",
-            "J123", "J128", "J13X", "J14X", "J150", "J151", "J152", "J153",
-            "J154", "J157", "J158", "J160", "J168"
-        }
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["neumonia"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="neumonia",
         )
@@ -244,13 +244,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331301(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {
-            "J050", "J051", "J851", "J860", "J869", "J90X", "J939", "J100",
-            "J110", "J155", "J156", "J180", "J181", "J182", "J188"
-        }
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331301"]),
             validador_edad=lambda item: item.edad_en_meses() < 2,
             nombre_metodo="3331301",
         )
@@ -261,13 +257,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331305(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {
-            "J050", "J051", "J181", "J182", "J851", "J860", "J869", "J90X",
-            "J939", "J100", "J110", "J155", "J156", "J180", "J181", "J182", "J188"
-        }
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331305"]),
             validador_edad=lambda item: item.edad_en_meses() > 2 and item.edad_en_anios() < 5,
             nombre_metodo="3331305",
         )
@@ -278,13 +270,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331502(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {
-            "J210", "J211", "J218", "J219", "J440", "J441", "J448", "J449",
-            "J450", "J451", "J459", "J46X"
-        }
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331502"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331502",
         )
@@ -295,14 +283,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331201(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {
-            "A009", "A010", "A011", "A012", "A013", "A014", "A020", "A040",
-            "A041", "A049", "A059", "A070", "A072", "A08", "A082", "A083",
-            "A084", "A090", "A099"
-        }
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331201"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331201",
         )
@@ -313,10 +296,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331203(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {"A030", "A039", "A042", "A043", "A045", "A060"}
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331203"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331203",
         )
@@ -327,10 +309,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331204(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {"A09X"}
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331204"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331204",
         )
@@ -341,14 +322,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331401(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {
-            "A009", "A010", "A011", "A012", "A013", "A014", "A020", "A040",
-            "A041", "A049", "A059", "A070", "A072", "A08", "A082", "A083",
-            "A084", "A090", "A099", "E86X"
-        }
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331401"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331401",
         )
@@ -359,14 +335,9 @@ class PPR1001_Atenciones_Service(PPRCalculatorPort):
     def calcular_3331305_shock(
         self, datos: Union[Dict[str, List[VariablesPPR]], List[VariablesPPR]]
     ) -> str:
-        cie_validos: Set[str] = {
-            "A009", "A010", "A011", "A012", "A013", "A014", "A020", "A040",
-            "A041", "A049", "A059", "A070", "A072", "A08", "A082", "A083",
-            "A084", "A090", "A099", "E86X", "R571", "E872", "K560"
-        }
         return self._procesar_conteo_cie(
             datos=datos,
-            cie_validos=cie_validos,
+            cie_validos=set(self.CIE_POR_AO["3331305_shock"]),
             validador_edad=lambda item: item.edad_en_anios() < 5,
             nombre_metodo="3331305_shock",
         )

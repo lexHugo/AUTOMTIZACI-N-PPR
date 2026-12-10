@@ -63,4 +63,5 @@ def init_db():
     """
     # Importar los modelos para que SQLAlchemy los registre en Base.metadata
     import app.infrastructure.models.datamart_models  # noqa: F401
+    import app.infrastructure.models.usuario_model  # noqa: F401
     Base.metadata.create_all(bind=engine)

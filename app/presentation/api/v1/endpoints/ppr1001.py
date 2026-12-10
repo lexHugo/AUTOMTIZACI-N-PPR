@@ -8,6 +8,7 @@ from app.presentation.api.dependencies import (
     get_datamart_repository,
     get_consultar_catalogo_ao_use_case,
 )
+from app.presentation.api.auth_dependencies import require_permiso
 from app.domain.repositories.datamart_repository import DataMartRepositoryInterface
 from app.presentation.schemas.indicadores_schema import (
     IndicadoresResponse,
@@ -73,6 +74,7 @@ def _buscar_columna(col_dict: Dict[str, Any], posibles: List[str]) -> Optional[s
     "/procesar",
     response_model=IndicadoresResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("C"))],
     summary="Procesar Trama HIS (Excel o CSV) y acumular en Data Mart",
     description="Recibe el archivo exportado de HIS MINSA (.xlsx, .xls o .csv), lo desduplica y persiste en el Data Mart, y retorna los indicadores calculados con acumulación mensual.",
 )
@@ -101,6 +103,7 @@ async def procesar_his_excel(
     "/acumulado",
     response_model=IndicadoresResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("R"))],
     summary="Consultar indicadores acumulados en el Data Mart",
     description="Retorna el consolidado de indicadores calculados a partir de todas las tramas históricas almacenadas en el Data Mart.",
 )
@@ -120,6 +123,7 @@ def obtener_indicadores_acumulados(
     "/datamart/meses",
     response_model=List[str],
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("R"))],
     summary="Listar meses disponibles en el Data Mart",
 )
 def listar_meses_datamart(
@@ -132,6 +136,7 @@ def listar_meses_datamart(
     "/datamart/archivos",
     response_model=List[Dict[str, Any]],
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("R"))],
     summary="Listar auditoría de archivos cargados en el Data Mart",
 )
 def listar_archivos_datamart(
@@ -143,6 +148,7 @@ def listar_archivos_datamart(
 @router.post(
     "/datamart/personal/cargar-maestro",
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("C"))],
     summary="Cargar archivo Excel o CSV Maestro de Personal de Salud (Médicos y Enfermeras)",
     description="Recibe el archivo maestro con las columnas Id_Personal, Cod_Profesion, Nombres y DNI.",
 )
@@ -227,6 +233,7 @@ async def cargar_maestro_personal(
     "/datamart/personal",
     response_model=List[Dict[str, Any]],
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("R"))],
     summary="Listar personal de salud registrado en el Data Mart",
 )
 def listar_personal_datamart(
@@ -239,6 +246,7 @@ def listar_personal_datamart(
 @router.post(
     "/datamart/catalogo-items/cargar",
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("C"))],
     summary="Cargar archivo Excel o CSV del Catálogo Maestro CIE-10 y CPMS",
     description="Recibe un archivo .xlsx, .xls o .csv con las columnas codigo_item, descripcion y opcionalmente tipo_codigo (CIE10 o CPMS).",
 )
@@ -314,6 +322,7 @@ async def cargar_catalogo_items(
     "/datamart/catalogo-items",
     response_model=List[Dict[str, Any]],
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("R"))],
     summary="Consultar códigos CIE-10 y CPMS del catálogo",
 )
 def listar_catalogo_items(
@@ -335,6 +344,7 @@ def listar_catalogo_items(
     "/datamart/actividad/{codigo_ao}/catalogo",
     response_model=Dict[str, Any],
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("R"))],
     summary="Consultar códigos CPMS/CIE-10 y descripciones de una Actividad Operativa",
 )
 def obtener_catalogo_por_ao(
@@ -348,6 +358,7 @@ def obtener_catalogo_por_ao(
     "/calculos/ups",
     response_model=Dict[str, Any],
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("R"))],
     summary="Calcular atenciones (citas únicas) por UPS y por mes",
     description="Cuenta 1 atención por cada cita médica única, desglosada por UPS y mes, excluyendo código 29 y con filtro opcional de profesión.",
 )
@@ -376,6 +387,7 @@ def calcular_atenciones_ups(
 @router.delete(
     "/datamart/reiniciar",
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("D"))],
     summary="Reiniciar Data Mart (elimina citas e items)",
 )
 def reiniciar_datamart(
@@ -392,6 +404,7 @@ def reiniciar_datamart(
     "/historico",
     response_model=List[HistoricoPPRResponse],
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("R"))],
     summary="Consultar histórico (bloqueado temporalmente)",
     description="Retorna el histórico de procesamientos una vez habilitada la base de datos.",
 )

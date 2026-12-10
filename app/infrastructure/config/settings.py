@@ -1,4 +1,5 @@
 import os
+import secrets
 import urllib.parse
 from typing import Optional
 from dotenv import load_dotenv
@@ -23,6 +24,11 @@ try:
         API_HOST: str = "127.0.0.1"
         API_PORT: int = 8000
         API_DEBUG: bool = True
+
+        JWT_SECRET_KEY: str = secrets.token_urlsafe(32)
+        JWT_EXPIRE_MINUTES: int = 480
+        DEFAULT_ADMIN_PASSWORD: Optional[str] = None
+        DEFAULT_CONSULTA_PASSWORD: Optional[str] = None
 
         model_config = SettingsConfigDict(
             env_file=".env",
@@ -64,6 +70,11 @@ except ImportError:
         API_HOST: str = os.getenv("API_HOST", "127.0.0.1")
         API_PORT: int = int(os.getenv("API_PORT", "8000"))
         API_DEBUG: bool = os.getenv("API_DEBUG", "True").lower() in ("true", "1")
+
+        JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY") or secrets.token_urlsafe(32)
+        JWT_EXPIRE_MINUTES: int = int(os.getenv("JWT_EXPIRE_MINUTES", "480"))
+        DEFAULT_ADMIN_PASSWORD: Optional[str] = os.getenv("DEFAULT_ADMIN_PASSWORD") or None
+        DEFAULT_CONSULTA_PASSWORD: Optional[str] = os.getenv("DEFAULT_CONSULTA_PASSWORD") or None
 
         @property
         def database_url(self) -> str:
