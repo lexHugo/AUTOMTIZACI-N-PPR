@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.infrastructure.database.session import get_db
 from app.infrastructure.models.datamart_models import ServicioHospitalarioModel
 from app.infrastructure.services.ppr1001_egresos import PPR1001EgresosService
+from app.presentation.api.auth_dependencies import require_permiso
 
 router = APIRouter(prefix="/egresos", tags=["Egresos Hospitalarios"])
 
@@ -12,6 +13,7 @@ router = APIRouter(prefix="/egresos", tags=["Egresos Hospitalarios"])
 @router.post(
     "/cargar",
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("C"))],
     summary="Cargar archivo Excel o CSV de Egresos Hospitalarios",
     description=(
         "Recibe el archivo Excel (.xlsx, .xls) o CSV de egresos hospitalarios, desduplica "
@@ -47,6 +49,7 @@ async def cargar_egresos_hospitalarios(
     "/cuadro",
     response_model=Dict[str, Any],
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("R"))],
     summary="Consultar cuadro consolidado de egresos hospitalarios por servicio y mes",
     description=(
         "Retorna el conteo de egresos hospitalarios agrupado por servicio y mes, "
@@ -72,6 +75,7 @@ def obtener_cuadro_egresos(
     "/servicios",
     response_model=List[Dict[str, Any]],
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permiso("R"))],
     summary="Listar servicios hospitalarios registrados",
 )
 def listar_servicios_hospitalarios(

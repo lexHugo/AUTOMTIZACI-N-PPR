@@ -562,7 +562,13 @@ function renderizarDetalleAO(data) {
     `;
   }
 
-  cargarDetalleCatalogoAO(ao, data);
+  const catalogoCard = document.getElementById('aoCatalogoCard');
+  if (esInm) {
+    if (catalogoCard) catalogoCard.classList.add('hidden');
+  } else {
+    if (catalogoCard) catalogoCard.classList.remove('hidden');
+    cargarDetalleCatalogoAO(ao, data);
+  }
 }
 
 function configurarVistaModulo(grupo) {
@@ -887,17 +893,12 @@ function poblarMatrizMensual(data, grupoFiltro = null) {
               <i class="fa-solid ${ao.grupo === 'inmunizaciones' ? 'fa-syringe text-sky-400' : 'fa-stethoscope text-emerald-500'} text-[10px]"></i>
             </span>
             ${ao.grupo === 'inmunizaciones' ? `
-              <a href="/actividad/${ao.codigo}" class="group/link flex items-center gap-2 min-w-0 flex-1 hover:text-sky-700 transition" title="Ver detalle mensual y descripción CPMS">
-                <span class="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded shrink-0 bg-sky-100 text-sky-800 group-hover/link:bg-sky-200 transition">
-                  AO ${ao.codigo.toUpperCase()}
-                </span>
-                <div class="min-w-0 flex-1">
-                  <span class="font-semibold text-slate-800 group-hover/link:text-sky-700 block truncate text-xs" title="${ao.titulo}">${ao.titulo}</span>
-                </div>
-                <span class="text-[10px] font-semibold text-sky-600 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded shrink-0 group-hover/link:bg-sky-100 transition">
-                  Ver CPMS &rarr;
-                </span>
-              </a>
+              <span class="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded shrink-0 bg-sky-100 text-sky-800">
+                AO ${ao.codigo.toUpperCase()}
+              </span>
+              <div class="min-w-0 flex-1">
+                <span class="font-semibold text-slate-800 block truncate text-xs" title="${ao.titulo}">${ao.titulo}</span>
+              </div>
             ` : `
               <a href="/actividad/${ao.codigo}" class="group/link flex items-center gap-2 min-w-0 flex-1 hover:text-emerald-700 transition" title="Ver detalle mensual y descripción CIE-10">
                 <span class="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded shrink-0 bg-emerald-100 text-emerald-800 group-hover/link:bg-emerald-200 transition">
