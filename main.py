@@ -71,6 +71,8 @@ app.include_router(api_v1_router, prefix="/api/v1")
 # -------------------------------------------------------------
 WEB_DIR = Path(__file__).parent / "app" / "presentation" / "web"
 UI_FILE_PATH = WEB_DIR / "index.html"
+PEDIATRIA_FILE_PATH = WEB_DIR / "pediatria.html"
+SALUD_MENTAL_FILE_PATH = WEB_DIR / "salud_mental.html"
 INDICADORES_FILE_PATH = WEB_DIR / "indicadores.html"
 AO_DETALLE_FILE_PATH = WEB_DIR / "ao_detalle.html"
 CALCULOS_FILE_PATH = WEB_DIR / "calculos.html"
@@ -91,12 +93,32 @@ def serve_login():
 
 @app.get("/", response_class=HTMLResponse, tags=["Frontend UI"])
 def serve_ui(acceso=Depends(require_html_permiso("R"))):
-    """Sirve el portal principal con tarjetas de acceso a cada módulo."""
+    """Sirve el portal principal de programas (Pediatría, Salud Mental, Cargas)."""
     if acceso is not None:
         return acceso
     if UI_FILE_PATH.exists():
         return HTMLResponse(content=UI_FILE_PATH.read_text(encoding="utf-8"))
     return HTMLResponse(content="<h1>UI en construcción</h1>")
+
+
+@app.get("/pediatria", response_class=HTMLResponse, tags=["Frontend UI"])
+def serve_pediatria(acceso=Depends(require_html_permiso("R"))):
+    """Sirve el panel del módulo de Pediatría PPR 1001."""
+    if acceso is not None:
+        return acceso
+    if PEDIATRIA_FILE_PATH.exists():
+        return HTMLResponse(content=PEDIATRIA_FILE_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Módulo de Pediatría en construcción</h1>")
+
+
+@app.get("/salud-mental", response_class=HTMLResponse, tags=["Frontend UI"])
+def serve_salud_mental(acceso=Depends(require_html_permiso("R"))):
+    """Sirve el módulo de Salud Mental."""
+    if acceso is not None:
+        return acceso
+    if SALUD_MENTAL_FILE_PATH.exists():
+        return HTMLResponse(content=SALUD_MENTAL_FILE_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Módulo de Salud Mental en construcción</h1>")
 
 
 @app.get("/inmunizaciones", response_class=HTMLResponse, tags=["Frontend UI"])
