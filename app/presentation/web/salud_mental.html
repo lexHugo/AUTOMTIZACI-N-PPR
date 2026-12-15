@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salud Mental &bull; Matriz Mensual HIS MINSA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col font-sans">
+
+  <!-- HEADER & NAVEGACIÓN SUPERIOR -->
+  <header class="gradient-bg text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-3">
+        <div class="flex items-center gap-3">
+          <div class="bg-white/20 p-2.5 rounded-xl backdrop-blur-sm shadow-inner text-white">
+            <i class="fa-solid fa-brain text-2xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl font-bold tracking-tight">Módulo de Salud Mental</h1>
+              <span class="bg-purple-400/30 text-purple-100 text-[10px] font-bold px-2 py-0.5 rounded-full border border-purple-300/30">HIS MINSA</span>
+            </div>
+            <p class="text-sky-100 text-xs hidden sm:block">Conteo mensual de códigos CIE-10 en UPS 303802, 303805, 303901, 303902</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <a href="/" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-1.5 shadow-xs">
+            <i class="fa-solid fa-house text-emerald-300"></i>
+            <span>Portal</span>
+          </a>
+          <a href="/pediatria" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-1.5 shadow-xs">
+            <i class="fa-solid fa-baby text-emerald-300"></i>
+            <span>Pediatría</span>
+          </a>
+          <span class="px-3 py-1.5 rounded-xl bg-white text-slate-800 font-bold text-xs shadow-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-brain text-purple-600"></i>
+            <span>Salud Mental</span>
+          </span>
+          <a href="/cargas" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-1.5 shadow-xs">
+            <i class="fa-solid fa-cloud-arrow-up text-sky-300"></i>
+            <span>Carga de Datos</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
+
+    <!-- Barra de Filtros y Actualización -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 md:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div>
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-database text-purple-600"></i>
+          <span>Indicadores de Salud Mental en Data Mart</span>
+        </h2>
+        <p class="text-xs text-slate-500 mt-1">
+          UPS evaluadas: <span class="font-mono font-semibold text-purple-700">303802, 303805, 303901, 303902</span> &bull; Diagnóstico Definitivo (<span class="font-mono font-semibold">D</span>)
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="flex items-center gap-1.5">
+          <label for="filtroAnioSM" class="text-xs font-semibold text-slate-600">Año:</label>
+          <input id="filtroAnioSM" type="number" min="2020" max="2035" placeholder="Todos"
+            class="w-24 px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 bg-white">
+        </div>
+        <button id="btnActualizarSM" class="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white font-medium rounded-xl shadow-xs transition text-xs flex items-center gap-2">
+          <i class="fa-solid fa-arrows-rotate"></i>
+          <span>Actualizar Cuadro</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="smAlertBox" class="hidden p-3.5 rounded-xl text-xs border flex items-start gap-2.5"></div>
+
+    <!-- Cuadro Principal: Matriz Mensual Salud Mental -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-lg font-bold shadow-xs">
+            <i class="fa-solid fa-table-cells"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Matriz Mensual de Salud Mental &bull; Códigos CIE-10</h3>
+            <p class="text-xs text-slate-500">Total de apariciones por código CIE-10 y sumatoria total por Actividad Operativa</p>
+          </div>
+        </div>
+        <span id="smMesesBadge" class="text-xs font-semibold px-2.5 py-1.5 bg-purple-50 text-purple-700 rounded-xl border border-purple-200 shrink-0">
+          0 Meses
+        </span>
+      </div>
+
+      <div id="smGapAlert" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-900 flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+        <span><strong>Meses sin datos:</strong> <span id="smGapMonths"></span></span>
+      </div>
+
+      <div class="overflow-x-auto max-h-[72vh]">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead id="smThead" class="bg-slate-100 text-slate-700 uppercase tracking-wider font-semibold border-b border-slate-200 sticky top-0 z-20 shadow-xs">
+            <tr>
+              <th class="py-3 px-4">Actividad Operativa / CIE-10</th>
+              <th class="py-3 px-4 text-center">Total Acumulado</th>
+            </tr>
+          </thead>
+          <tbody id="smTbody" class="divide-y divide-slate-100 bg-white">
+            <tr>
+              <td colspan="2" class="p-8 text-center text-slate-400">Consultando Data Mart...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+      Módulo de Salud Mental &bull; HIS MINSA
+    </div>
+  </footer>
+
+  <script>
+    const NOMBRES_MESES = [
+      'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+      'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'
+    ];
+
+    function formatearMes(mesKey) {
+      const partes = String(mesKey || '').split('-');
+      if (partes.length !== 2) return mesKey;
+      const idx = parseInt(partes[1], 10) - 1;
+      return `${NOMBRES_MESES[idx] || partes[1]} ${partes[0]}`;
+    }
+
+    async function cargarCuadroSaludMental() {
+      const btn = document.getElementById('btnActualizarSM');
+      const thead = document.getElementById('smThead');
+      const tbody = document.getElementById('smTbody');
+      const badge = document.getElementById('smMesesBadge');
+      const gapAlert = document.getElementById('smGapAlert');
+      const gapMonths = document.getElementById('smGapMonths');
+      const alertBox = document.getElementById('smAlertBox');
+      const anio = document.getElementById('filtroAnioSM').value.trim();
+
+      alertBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Consultando...</span>';
+
+      try {
+        const url = anio
+          ? `/api/v1/salud-mental/cuadro?anio=${encodeURIComponent(anio)}`
+          : '/api/v1/salud-mental/cuadro';
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'No se pudo consultar Salud Mental.');
+
+        const meses = data.meses || [];
+        const faltantes = new Set(data.meses_faltantes || []);
+        const descCie = data.descripciones_cie || {};
+        const actividades = data.actividades || [];
+
+        badge.textContent = `${meses.length} ${meses.length === 1 ? 'Mes' : 'Meses'}`;
+
+        if (faltantes.size > 0) {
+          gapMonths.textContent = Array.from(faltantes).map(formatearMes).join(', ');
+          gapAlert.classList.remove('hidden');
+        } else {
+          gapAlert.classList.add('hidden');
+        }
+
+        if (meses.length === 0) {
+          thead.innerHTML = `
+            <tr>
+              <th class="py-3 px-4">Actividad Operativa / CIE-10</th>
+              <th class="py-3 px-4 text-center">Total Acumulado</th>
+            </tr>
+          `;
+          tbody.innerHTML = '<tr><td colspan="2" class="p-8 text-center text-slate-400">No hay datos cargados en el Data Mart para el filtro seleccionado.</td></tr>';
+          return;
+        }
+
+        thead.innerHTML = `
+          <tr>
+            <th class="py-3 px-4 min-w-[320px] sticky left-0 bg-slate-100 z-10 border-r border-slate-200">
+              Actividad Operativa &amp; Códigos CIE-10
+            </th>
+            ${meses.map(m => `
+              <th class="py-3 px-3 text-center border-r border-slate-200 min-w-[85px] ${faltantes.has(m) ? 'bg-amber-50 text-amber-900' : ''}">
+                ${formatearMes(m)}
+              </th>
+            `).join('')}
+            <th class="py-3 px-4 text-center bg-purple-100/70 text-purple-950 font-extrabold min-w-[115px]">
+              Total Acumulado
+            </th>
+          </tr>
+        `;
+
+        let html = '';
+        actividades.forEach(ao => {
+          html += `
+            <tr class="hover:bg-purple-50/40 transition border-b border-slate-200">
+              <td class="py-3 px-4 sticky left-0 bg-white border-r border-slate-200 z-1">
+                <a href="/salud-mental/actividad/${encodeURIComponent(ao.codigo)}" class="group/link flex items-center gap-2.5 min-w-0 hover:text-purple-700 transition" title="Ver detalle mensual y códigos CIE-10">
+                  <span class="font-mono font-bold text-[10px] px-2 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200 shrink-0 group-hover/link:bg-purple-200 transition">
+                    AO ${ao.codigo}
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <span class="font-bold text-slate-900 group-hover/link:text-purple-700 text-xs block truncate">${ao.titulo}</span>
+                    ${ao.criterio_edad ? `<span class="text-[10px] text-slate-400 block truncate">${ao.criterio_edad}</span>` : ''}
+                  </div>
+                  <span class="text-[10px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded shrink-0 group-hover/link:bg-purple-100 transition">
+                    Ver CIE-10 &rarr;
+                  </span>
+                </a>
+              </td>
+              ${meses.map(m => {
+                if (faltantes.has(m)) {
+                  return '<td class="py-3 px-3 text-center border-r border-amber-100 bg-amber-50/30 font-mono text-slate-400">-</td>';
+                }
+                const val = (ao.mensual[m] && ao.mensual[m].total) || 0;
+                return `<td class="py-3 px-3 text-center border-r border-slate-200 font-mono font-extrabold ${val > 0 ? 'text-purple-800 bg-purple-50/50' : 'text-slate-400'}">${val.toLocaleString('es-PE')}</td>`;
+              }).join('')}
+              <td class="py-3 px-4 text-center font-mono font-extrabold text-purple-950 bg-purple-100/60">
+                ${(ao.total_acumulado || 0).toLocaleString('es-PE')}
+              </td>
+            </tr>
+          `;
+        });
+
+        tbody.innerHTML = html;
+      } catch (err) {
+        alertBox.className = 'p-3.5 rounded-xl text-xs border bg-rose-50 border-rose-200 text-rose-800 flex items-center gap-2';
+        alertBox.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-600"></i> <span>${err.message}</span>`;
+        alertBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> <span>Actualizar Cuadro</span>';
+      }
+    }
+
+    document.getElementById('btnActualizarSM').addEventListener('click', cargarCuadroSaludMental);
+    document.addEventListener('DOMContentLoaded', cargarCuadroSaludMental);
+  </script>
+  <script src="/static/js/auth_ui.js?v=1.0"></script>
+</body>
+</html>

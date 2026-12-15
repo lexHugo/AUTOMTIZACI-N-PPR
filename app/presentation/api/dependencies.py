@@ -12,7 +12,11 @@ from app.application.ports.his_excel_reader_port import HISExcelReaderPort
 from app.application.ports.ppr_calculator_port import PPRCalculatorPort
 from app.application.use_cases.procesar_ppr1001_use_case import ProcesarPPR1001UseCase
 from app.application.use_cases.consultar_catalogo_ao_use_case import ConsultarCatalogoAOUseCase
+from app.application.use_cases.consultar_salud_mental_use_case import ConsultarSaludMentalUseCase
+from app.domain.repositories.salud_mental_repository import SaludMentalRepositoryInterface
+from app.infrastructure.repositories.sqlite_salud_mental_repository import SqliteSaludMentalRepository
 from app.infrastructure.services.catalogo_items_service import CatalogoItemsService
+from app.infrastructure.services.salud_mental_service import SaludMentalService
 
 
 def get_his_excel_reader() -> HISExcelReaderPort:
@@ -66,4 +70,25 @@ def get_consultar_catalogo_ao_use_case(
     return ConsultarCatalogoAOUseCase(
         datamart_repo=datamart_repo,
         catalogo_service=catalogo_service,
+    )
+
+
+def get_salud_mental_repository(db: Session = Depends(get_db)) -> SaludMentalRepositoryInterface:
+    """Provee el repositorio para el módulo de Salud Mental."""
+    return SqliteSaludMentalRepository(db)
+
+
+def get_salud_mental_service() -> SaludMentalService:
+    """Provee el servicio de lógica de negocio de Salud Mental."""
+    return SaludMentalService()
+
+
+def get_consultar_salud_mental_use_case(
+    salud_mental_repo: SaludMentalRepositoryInterface = Depends(get_salud_mental_repository),
+    salud_mental_service: SaludMentalService = Depends(get_salud_mental_service),
+) -> ConsultarSaludMentalUseCase:
+    """Inyecta el caso de uso para consultar el cuadro mensual de Salud Mental."""
+    return ConsultarSaludMentalUseCase(
+        salud_mental_repo=salud_mental_repo,
+        salud_mental_service=salud_mental_service,
     )
