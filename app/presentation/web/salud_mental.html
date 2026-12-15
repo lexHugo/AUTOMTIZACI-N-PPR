@@ -205,53 +205,33 @@
         let html = '';
         actividades.forEach(ao => {
           html += `
-            <tr class="bg-purple-50/50 hover:bg-purple-50 transition border-b border-slate-200">
-              <td class="py-3 px-4 sticky left-0 bg-purple-50/95 border-r border-slate-200 z-1">
-                <div class="flex items-center gap-2">
-                  <span class="font-mono font-bold text-[10px] px-2 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200">
+            <tr class="hover:bg-purple-50/40 transition border-b border-slate-200">
+              <td class="py-3 px-4 sticky left-0 bg-white border-r border-slate-200 z-1">
+                <a href="/salud-mental/actividad/${encodeURIComponent(ao.codigo)}" class="group/link flex items-center gap-2.5 min-w-0 hover:text-purple-700 transition" title="Ver detalle mensual y códigos CIE-10">
+                  <span class="font-mono font-bold text-[10px] px-2 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200 shrink-0 group-hover/link:bg-purple-200 transition">
                     AO ${ao.codigo}
                   </span>
-                  <span class="font-bold text-slate-900 text-xs">${ao.titulo}</span>
-                </div>
+                  <div class="min-w-0 flex-1">
+                    <span class="font-bold text-slate-900 group-hover/link:text-purple-700 text-xs block truncate">${ao.titulo}</span>
+                    ${ao.criterio_edad ? `<span class="text-[10px] text-slate-400 block truncate">${ao.criterio_edad}</span>` : ''}
+                  </div>
+                  <span class="text-[10px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded shrink-0 group-hover/link:bg-purple-100 transition">
+                    Ver CIE-10 &rarr;
+                  </span>
+                </a>
               </td>
               ${meses.map(m => {
                 if (faltantes.has(m)) {
                   return '<td class="py-3 px-3 text-center border-r border-amber-100 bg-amber-50/30 font-mono text-slate-400">-</td>';
                 }
                 const val = (ao.mensual[m] && ao.mensual[m].total) || 0;
-                return `<td class="py-3 px-3 text-center border-r border-slate-200 font-mono font-extrabold ${val > 0 ? 'text-purple-800 bg-purple-50/60' : 'text-slate-400'}">${val.toLocaleString('es-PE')}</td>`;
+                return `<td class="py-3 px-3 text-center border-r border-slate-200 font-mono font-extrabold ${val > 0 ? 'text-purple-800 bg-purple-50/50' : 'text-slate-400'}">${val.toLocaleString('es-PE')}</td>`;
               }).join('')}
               <td class="py-3 px-4 text-center font-mono font-extrabold text-purple-950 bg-purple-100/60">
                 ${(ao.total_acumulado || 0).toLocaleString('es-PE')}
               </td>
             </tr>
           `;
-
-          (ao.codigos_cie || []).forEach(cod => {
-            const desc = descCie[cod] || 'Sin descripción en catálogo';
-            const totCie = (ao.conteos_cie_total && ao.conteos_cie_total[cod]) || 0;
-            html += `
-              <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-                <td class="py-2 pl-9 pr-4 sticky left-0 bg-white border-r border-slate-200 z-1">
-                  <div class="flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0"></span>
-                    <span class="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 shrink-0">${cod}</span>
-                    <span class="text-[11px] text-slate-600 truncate" title="${desc}">${desc}</span>
-                  </div>
-                </td>
-                ${meses.map(m => {
-                  if (faltantes.has(m)) {
-                    return '<td class="py-2 px-3 text-center border-r border-amber-100 bg-amber-50/20 font-mono text-slate-400">-</td>';
-                  }
-                  const valCie = (ao.mensual[m] && ao.mensual[m].conteos_cie && ao.mensual[m].conteos_cie[cod]) || 0;
-                  return `<td class="py-2 px-3 text-center border-r border-slate-200 font-mono text-xs ${valCie > 0 ? 'font-bold text-slate-800' : 'text-slate-300'}">${valCie.toLocaleString('es-PE')}</td>`;
-                }).join('')}
-                <td class="py-2 px-4 text-center font-mono font-bold text-xs bg-slate-50/80 ${totCie > 0 ? 'text-slate-800' : 'text-slate-400'}">
-                  ${totCie.toLocaleString('es-PE')}
-                </td>
-              </tr>
-            `;
-          });
         });
 
         tbody.innerHTML = html;

@@ -73,6 +73,7 @@ WEB_DIR = Path(__file__).parent / "app" / "presentation" / "web"
 UI_FILE_PATH = WEB_DIR / "index.html"
 PEDIATRIA_FILE_PATH = WEB_DIR / "pediatria.html"
 SALUD_MENTAL_FILE_PATH = WEB_DIR / "salud_mental.html"
+SALUD_MENTAL_DETALLE_FILE_PATH = WEB_DIR / "salud_mental_detalle.html"
 INDICADORES_FILE_PATH = WEB_DIR / "indicadores.html"
 AO_DETALLE_FILE_PATH = WEB_DIR / "ao_detalle.html"
 CALCULOS_FILE_PATH = WEB_DIR / "calculos.html"
@@ -119,6 +120,16 @@ def serve_salud_mental(acceso=Depends(require_html_permiso("R"))):
     if SALUD_MENTAL_FILE_PATH.exists():
         return HTMLResponse(content=SALUD_MENTAL_FILE_PATH.read_text(encoding="utf-8"))
     return HTMLResponse(content="<h1>Módulo de Salud Mental en construcción</h1>")
+
+
+@app.get("/salud-mental/actividad/{codigo}", response_class=HTMLResponse, tags=["Frontend UI"])
+def serve_salud_mental_detalle(codigo: str, acceso=Depends(require_html_permiso("R"))):
+    """Sirve la vista dedicada de una AO de Salud Mental con sus CIE-10 y meses navegables."""
+    if acceso is not None:
+        return acceso
+    if SALUD_MENTAL_DETALLE_FILE_PATH.exists():
+        return HTMLResponse(content=SALUD_MENTAL_DETALLE_FILE_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Detalle de Salud Mental en construcción</h1>")
 
 
 @app.get("/inmunizaciones", response_class=HTMLResponse, tags=["Frontend UI"])

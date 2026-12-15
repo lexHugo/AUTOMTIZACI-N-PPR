@@ -1,4 +1,5 @@
 from typing import Any, Dict, List, Optional, Set
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.domain.repositories.salud_mental_repository import SaludMentalRepositoryInterface
@@ -15,6 +16,23 @@ class SqliteSaludMentalRepository(SaludMentalRepositoryInterface):
     def __init__(self, db_session: Session):
         self.db = db_session
 
+    @staticmethod
+    def _construir_filtro_codigos(
+        columna,
+        codigos_cie: Set[str],
+        prefijos_cie: Optional[Set[str]] = None,
+    ):
+        condiciones = []
+        if codigos_cie:
+            condiciones.append(columna.in_(codigos_cie))
+        if prefijos_cie:
+            for prefijo in sorted(prefijos_cie):
+                if prefijo:
+                    condiciones.append(columna.like(f"{prefijo}%"))
+        if not condiciones:
+            return None
+        return or_(*condiciones)
+
     def obtener_meses_disponibles(self, anio: Optional[int] = None) -> Set[str]:
         query = self.db.query(CitaHISModel.mes_periodo).distinct()
         if anio is not None:
@@ -25,9 +43,15 @@ class SqliteSaludMentalRepository(SaludMentalRepositoryInterface):
         self,
         ups_validas: Set[str],
         codigos_cie: Set[str],
+        prefijos_cie: Optional[Set[str]] = None,
         anio: Optional[int] = None,
     ) -> List[Dict[str, Any]]:
-        if not ups_validas or not codigos_cie:
+        filtro_codigos = self._construir_filtro_codigos(
+            ItemDiagnosticoModel.codigo_item,
+            codigos_cie,
+            prefijos_cie,
+        )
+        if not ups_validas or filtro_codigos is None:
             return []
 
         query = (
@@ -43,7 +67,7 @@ class SqliteSaludMentalRepository(SaludMentalRepositoryInterface):
             )
             .filter(
                 CitaHISModel.id_ups.in_(ups_validas),
-                ItemDiagnosticoModel.codigo_item.in_(codigos_cie),
+                filtro_codigos,
             )
         )
         if anio is not None:
@@ -61,12 +85,21 @@ class SqliteSaludMentalRepository(SaludMentalRepositoryInterface):
             if r.mes_periodo and r.codigo_item
         ]
 
-    def obtener_descripciones_cie(self, codigos_cie: Set[str]) -> Dict[str, str]:
-        if not codigos_cie:
+    def obtener_descripciones_cie(
+        self,
+        codigos_cie: Set[str],
+        prefijos_cie: Optional[Set[str]] = None,
+    ) -> Dict[str, str]:
+        filtro_codigos = self._construir_filtro_codigos(
+            CatalogoItemModel.codigo_item,
+            codigos_cie,
+            prefijos_cie,
+        )
+        if filtro_codigos is None:
             return {}
         rows = (
             self.db.query(CatalogoItemModel.codigo_item, CatalogoItemModel.descripcion)
-            .filter(CatalogoItemModel.codigo_item.in_(codigos_cie))
+            .filter(filtro_codigos)
             .all()
         )
         return {

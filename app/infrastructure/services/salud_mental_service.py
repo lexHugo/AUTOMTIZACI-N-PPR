@@ -29,7 +29,40 @@ class SaludMentalService:
             "codigos_cie": ["T740", "T741", "T742", "T743", "T748", "T749", "Y04", "Y05", "Y06", "Y07", "Y08"],
             "criterio_edad": "Todas las edades",
             "validador_edad": lambda e: e < 18,
-        }
+        },
+        
+        {
+            "codigo": "70612",
+            "titulo": "Atención en Salud Mental (AO 70612)",
+            "codigos_cie": ["T740", "T741", "T742", "T743", "T748", "T749", "Y06", "Y070", "Y078"],
+            "criterio_edad": "Todas las edades",
+            "validador_edad": lambda e: e > 18,
+        },
+        
+        {
+            "codigo": "70615",
+            "titulo": "Atención en Salud Mental (AO 70615)",
+            "codigos_cie": ["T742", "T748", "Y05"],
+            "criterio_edad": "Todas las edades",
+            "validador_edad": lambda e: e < 18,
+        },
+        
+        {
+            "codigo": "70616",
+            "titulo": "Atención en Salud Mental (AO 70616)",
+            "codigos_cie": ["F840", "F841", "F845", "F848", "F849"],
+            "criterio_edad": "Todas las edades",
+            "validador_edad": lambda e: e < 18,
+        },
+        
+        {
+            "codigo": "5005927",
+            "titulo": "Atención en Salud Mental (AO 5005927)",
+            "codigos_cie": [],
+            "rangos_cie": [("F50", "F59"), ("F80", "F83"), ("F90", "F98")],
+            "criterio_edad": "Menor de 18 años",
+            "validador_edad": lambda e: e < 18,
+        },
     ]
 
     @staticmethod
@@ -44,13 +77,36 @@ class SaludMentalService:
             return float(edad) / 365.0
         return float(edad)
 
+    @staticmethod
+    def expandir_rangos_a_prefijos(rangos_cie: List[tuple]) -> List[str]:
+        """Convierte pares de rangos como ('F50', 'F59') en prefijos ['F50', ..., 'F59']."""
+        prefijos: List[str] = []
+        for inicio, fin in rangos_cie or []:
+            ini_s = inicio.strip().upper()
+            fin_s = fin.strip().upper()
+            if len(ini_s) >= 2 and len(fin_s) >= 2 and ini_s[0] == fin_s[0] and ini_s[1:].isdigit() and fin_s[1:].isdigit():
+                letra = ini_s[0]
+                ancho = len(ini_s) - 1
+                num_ini = int(ini_s[1:])
+                num_fin = int(fin_s[1:])
+                for n in range(num_ini, num_fin + 1):
+                    prefijos.append(f"{letra}{n:0{ancho}d}")
+        return prefijos
+
     def obtener_todos_codigos_cie(self) -> Set[str]:
-        """Retorna la unión normalizada de todos los códigos CIE-10 configurados."""
+        """Retorna la unión normalizada de todos los códigos CIE-10 puntuales configurados."""
         return {
             c.strip().upper()
             for ao in self.AO_CONFIG
-            for c in ao["codigos_cie"]
+            for c in ao.get("codigos_cie", [])
         }
+
+    def obtener_todos_prefijos_cie(self) -> Set[str]:
+        """Retorna todos los prefijos expandidos desde `rangos_cie` en AO_CONFIG."""
+        prefijos: Set[str] = set()
+        for ao in self.AO_CONFIG:
+            prefijos.update(self.expandir_rangos_a_prefijos(ao.get("rangos_cie", [])))
+        return prefijos
 
     @staticmethod
     def generar_rango_meses_continuo(meses_con_datos: Set[str]) -> List[str]:
@@ -95,24 +151,36 @@ class SaludMentalService:
 
         actividades = []
         for ao in self.AO_CONFIG:
-            codigos_ao = [c.strip().upper() for c in ao["codigos_cie"]]
+            codigos_ao = [c.strip().upper() for c in ao.get("codigos_cie", [])]
             codigos_ao_set = set(codigos_ao)
+            prefijos_ao = tuple(self.expandir_rangos_a_prefijos(ao.get("rangos_cie", [])))
             validador_edad: Optional[Callable[[float], bool]] = ao.get("validador_edad")
 
             conteos_ao: Dict[str, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
+            codigos_encontrados: Set[str] = set()
             for it in items_norm:
-                if it["codigo"] not in codigos_ao_set:
+                cod = it["codigo"]
+                coincide_codigo = cod in codigos_ao_set or (
+                    bool(prefijos_ao) and cod.startswith(prefijos_ao)
+                )
+                if not coincide_codigo:
                     continue
                 if validador_edad is not None and not validador_edad(it["edad_anios"]):
                     continue
-                conteos_ao[it["mes"]][it["codigo"]] += 1
+                conteos_ao[it["mes"]][cod] += 1
+                codigos_encontrados.add(cod)
+
+            codigos_visibles = list(codigos_ao)
+            for cod in sorted(codigos_encontrados):
+                if cod not in codigos_ao_set:
+                    codigos_visibles.append(cod)
 
             mensual_ao: Dict[str, Dict[str, Any]] = {}
-            totales_cie: Dict[str, int] = {c: 0 for c in codigos_ao}
+            totales_cie: Dict[str, int] = {c: 0 for c in codigos_visibles}
             total_ao = 0
 
             for m in meses:
-                conteos_mes = {c: conteos_ao[m].get(c, 0) for c in codigos_ao}
+                conteos_mes = {c: conteos_ao[m].get(c, 0) for c in codigos_visibles}
                 suma_mes = sum(conteos_mes.values())
                 mensual_ao[m] = {
                     "total": suma_mes,
@@ -127,7 +195,7 @@ class SaludMentalService:
                     "codigo": ao["codigo"],
                     "titulo": ao["titulo"],
                     "criterio_edad": ao.get("criterio_edad", "Todas las edades"),
-                    "codigos_cie": codigos_ao,
+                    "codigos_cie": codigos_visibles,
                     "total_acumulado": total_ao,
                     "conteos_cie_total": totales_cie,
                     "mensual": mensual_ao,
