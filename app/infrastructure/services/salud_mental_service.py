@@ -19,7 +19,7 @@ class SaludMentalService:
             "codigo": "60613",
             "titulo": "Atención en Salud Mental (AO 60613)",
             "codigos_cie": ["T742", "T748", "Y05"],
-            "criterio_edad": "Todas las edades",
+            "criterio_edad": None,
             "validador_edad": lambda e: e > 18,
         },
         
@@ -27,7 +27,7 @@ class SaludMentalService:
             "codigo": "60614",
             "titulo": "Atención en Salud Mental (AO 60614)",
             "codigos_cie": ["T740", "T741", "T742", "T743", "T748", "T749", "Y04", "Y05", "Y06", "Y07", "Y08"],
-            "criterio_edad": "Todas las edades",
+            "criterio_edad": None,
             "validador_edad": lambda e: e < 18,
         },
         
@@ -35,7 +35,7 @@ class SaludMentalService:
             "codigo": "70612",
             "titulo": "Atención en Salud Mental (AO 70612)",
             "codigos_cie": ["T740", "T741", "T742", "T743", "T748", "T749", "Y06", "Y070", "Y078"],
-            "criterio_edad": "Todas las edades",
+            "criterio_edad": None,
             "validador_edad": lambda e: e > 18,
         },
         
@@ -43,7 +43,7 @@ class SaludMentalService:
             "codigo": "70615",
             "titulo": "Atención en Salud Mental (AO 70615)",
             "codigos_cie": ["T742", "T748", "Y05"],
-            "criterio_edad": "Todas las edades",
+            "criterio_edad": None,
             "validador_edad": lambda e: e < 18,
         },
         
@@ -51,7 +51,7 @@ class SaludMentalService:
             "codigo": "70616",
             "titulo": "Atención en Salud Mental (AO 70616)",
             "codigos_cie": ["F840", "F841", "F845", "F848", "F849"],
-            "criterio_edad": "Todas las edades",
+            "criterio_edad": None,
             "validador_edad": lambda e: e < 18,
         },
         
@@ -60,9 +60,55 @@ class SaludMentalService:
             "titulo": "Atención en Salud Mental (AO 5005927)",
             "codigos_cie": [],
             "rangos_cie": [("F50", "F59"), ("F80", "F83"), ("F90", "F98")],
-            "criterio_edad": "Menor de 18 años",
+            "criterio_edad": None,
             "validador_edad": lambda e: e < 18,
         },
+        
+        {
+            "codigo": "70611",
+            "titulo": "Atención en Salud Mental (AO 70611)",
+            "codigos_cie": [],
+            "rangos_cie": [("F40", "F48")],
+            "criterio_edad": None,
+            "validador_edad": lambda e: e > 18,
+        },
+        
+        {
+            "codigo": "5005190",
+            "titulo": "Atención en Salud Mental (AO 5005190)",
+            "codigos_cie": ["F380", "F381", "F388"],
+            "rangos_cie": [("F31", "F34")],
+            "criterio_edad": None,
+            "validador_edad": lambda e: e > 18,
+        },
+
+        {
+            "codigo": "70629",
+            "titulo": "Atención en Salud Mental (AO 70629)",
+            "codigos_cie": [],
+            "rangos_cie": [("F00", "F09")],
+            "ups_extra": {"301502"},
+            "criterio_edad": None,
+            "validador_edad": lambda e: e > 60
+        },
+        
+        {
+            "codigo": "5005195",
+            "titulo": "Atención en Salud Mental (AO 5005195)",
+            "codigos_cie": ["F312", "F315", "F060", "F061", "F062", "F531", "F105", "F115", "F125", "F135", "F145", "F155", "F165", "F175", "F185"],
+            "rangos_cie": [("F20", "F29")],
+            "criterio_edad": None,
+            "validador_edad": None
+        },
+        
+        {
+            "codigo": "70618",
+            "titulo": "Atención en Salud Mental (AO 70618)",
+            "codigos_cie": ["F100"],
+            "rangos_cie": [],
+            "criterio_edad": None,
+            "validador_edad": None
+        },        
     ]
 
     @staticmethod
@@ -108,6 +154,13 @@ class SaludMentalService:
             prefijos.update(self.expandir_rangos_a_prefijos(ao.get("rangos_cie", [])))
         return prefijos
 
+    def obtener_todas_ups(self) -> Set[str]:
+        """Retorna la unión de UPS_SALUD_MENTAL con cualquier `ups_extra` configurada por AO."""
+        ups = set(self.UPS_SALUD_MENTAL)
+        for ao in self.AO_CONFIG:
+            ups.update(ao.get("ups_extra", ()))
+        return ups
+
     @staticmethod
     def generar_rango_meses_continuo(meses_con_datos: Set[str]) -> List[str]:
         if not meses_con_datos:
@@ -143,6 +196,7 @@ class SaludMentalService:
         items_norm = [
             {
                 "mes": item["mes_periodo"],
+                "id_ups": (item.get("id_ups") or "").strip(),
                 "codigo": item["codigo_item"].strip().upper(),
                 "edad_anios": self.edad_en_anios(item.get("edad", 0), item.get("tipo_edad", "A")),
             }
@@ -154,11 +208,14 @@ class SaludMentalService:
             codigos_ao = [c.strip().upper() for c in ao.get("codigos_cie", [])]
             codigos_ao_set = set(codigos_ao)
             prefijos_ao = tuple(self.expandir_rangos_a_prefijos(ao.get("rangos_cie", [])))
+            ups_ao = self.UPS_SALUD_MENTAL | set(ao.get("ups_extra", ()))
             validador_edad: Optional[Callable[[float], bool]] = ao.get("validador_edad")
 
             conteos_ao: Dict[str, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
             codigos_encontrados: Set[str] = set()
             for it in items_norm:
+                if it["id_ups"] and it["id_ups"] not in ups_ao:
+                    continue
                 cod = it["codigo"]
                 coincide_codigo = cod in codigos_ao_set or (
                     bool(prefijos_ao) and cod.startswith(prefijos_ao)

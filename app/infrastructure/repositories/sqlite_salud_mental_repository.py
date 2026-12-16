@@ -57,6 +57,7 @@ class SqliteSaludMentalRepository(SaludMentalRepositoryInterface):
         query = (
             self.db.query(
                 CitaHISModel.mes_periodo,
+                CitaHISModel.id_ups,
                 CitaHISModel.edad,
                 CitaHISModel.tipo_edad,
                 ItemDiagnosticoModel.codigo_item,
@@ -77,6 +78,7 @@ class SqliteSaludMentalRepository(SaludMentalRepositoryInterface):
         return [
             {
                 "mes_periodo": r.mes_periodo,
+                "id_ups": (r.id_ups or "").strip(),
                 "codigo_item": r.codigo_item.strip().upper(),
                 "edad": int(r.edad or 0),
                 "tipo_edad": (r.tipo_edad or "A").strip().upper(),
