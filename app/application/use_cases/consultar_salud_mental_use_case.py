@@ -26,7 +26,7 @@ class ConsultarSaludMentalUseCase:
 
         items_salud_mental = (
             self.salud_mental_repo.obtener_items_salud_mental(
-                ups_validas=self.salud_mental_service.UPS_SALUD_MENTAL,
+                ups_validas=self.salud_mental_service.obtener_todas_ups(),
                 codigos_cie=todos_codigos,
                 prefijos_cie=todos_prefijos,
                 anio=anio,
